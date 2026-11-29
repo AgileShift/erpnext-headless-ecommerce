@@ -230,5 +230,6 @@ flowchart TD
 
 The bundle catalog groups matching rows by `variant_of`. All selected **Incluye** categories must match the same
 variant before grouping. A template card opens an available SKU and offers the sibling variants in the detail.
-Switching variants updates the SKU in the URL and loads its price, photos, and components. The cart and WhatsApp
-inquiry use the chosen SKU and its own components.
+The detail loads the full family in one request. The selectors use the available combinations from that response.
+Changing an option clears incompatible selections. Once a SKU is selected, its URL, price, gallery and components
+update without a new request or scroll reset. The cart and WhatsApp inquiry become available for an exact SKU.

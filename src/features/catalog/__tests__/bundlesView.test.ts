@@ -162,7 +162,6 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
     ...variant,
     variant_of: 'SET',
     template_item_name: 'Set playero',
-    variants,
     actual_qty: 1,
     price: { price_list_rate: rate },
     image: '/files/set.jpg',
@@ -178,15 +177,11 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
       },
     ],
   })
-  vi.spyOn(globalThis, 'fetch')
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: detail(variants[0]!, 20) }),
-    } as Response)
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: detail(variants[1]!, 30) }),
-    } as Response)
+  const family = [detail(variants[0]!, 20), detail(variants[1]!, 30)]
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ data: { ...family[0], variants: family } }),
+  } as Response)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -215,6 +210,8 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
   await flushPromises()
   expect(router.currentRoute.value.params.itemCode).toBe('SET-M')
   expect(wrapper.text()).toContain('$30')
+  expect(wrapper.text()).not.toContain('Cargando combo')
+  expect(fetchMock).toHaveBeenCalledTimes(1)
   await wrapper
     .findAll('button')
     .find((button) => button.text() === 'Agregar al carrito')!
@@ -224,5 +221,64 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
     product_template_code: 'SET',
     price: { price_list_rate: 30 },
   })
+  wrapper.unmount()
+})
+
+it('clears an incompatible size when changing the color without fetching again', async () => {
+  const family = [
+    { item_code: 'SET-AMARILLO-M', color: 'Amarillo', size: 'M', rate: 41 },
+    { item_code: 'SET-BLANCO-S', color: 'Blanco', size: 'S', rate: 40 },
+    { item_code: 'SET-BLANCO-L', color: 'Blanco', size: 'L', rate: 44 },
+  ].map(({ item_code, color, size, rate }) => ({
+    item_code,
+    item_name: `Set ${color} ${size}`,
+    variant_of: 'SET',
+    template_item_name: 'Set playero',
+    attributes: { Talla: { value: size }, Color: { value: color } },
+    actual_qty: 1,
+    price: { price_list_rate: rate },
+    components: [
+      {
+        item_code: `TOP-${color}-${size}`,
+        item_name: `Top ${color} ${size}`,
+        item_group: 'Tops',
+        qty: 1,
+      },
+    ],
+  }))
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ data: { ...family[0], variants: family } }),
+  } as Response)
+  const page = { template: '<div />' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'Home', component: page },
+      { path: '/combos', name: 'Bundles', component: page },
+      { path: '/combos/:itemCode', name: 'BundleDetail', component: BundleDetailView, props: true },
+    ],
+  })
+  await router.push('/combos/SET-AMARILLO-M')
+  const pinia = createPinia()
+  const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [router, pinia] } })
+  await flushPromises()
+  expect(wrapper.findAll('legend').map((legend) => legend.text())).toEqual(['Color', 'Talla'])
+  expect((wrapper.get('input[value="M"]').element as HTMLInputElement).checked).toBe(true)
+
+  await wrapper.get('input[value="Blanco"]').setValue(true)
+  expect((wrapper.get('input[value="M"]').element as HTMLInputElement).checked).toBe(false)
+  expect((wrapper.get('input[value="M"]').element as HTMLInputElement).disabled).toBe(true)
+  expect(wrapper.text()).toContain('Seleccioná las opciones para ver el precio')
+  expect(wrapper.find('a[href^="https://wa.me/"]').exists()).toBe(false)
+  expect(wrapper.text()).not.toContain('Top Amarillo M')
+  expect(router.currentRoute.value.params.itemCode).toBe('SET-AMARILLO-M')
+
+  await wrapper.get('input[value="L"]').setValue(true)
+  await flushPromises()
+  expect(router.currentRoute.value.params.itemCode).toBe('SET-BLANCO-L')
+  expect(wrapper.text()).toContain('$44')
+  expect(wrapper.text()).toContain('Top Blanco L')
+  expect(fetchMock).toHaveBeenCalledTimes(1)
   wrapper.unmount()
 })

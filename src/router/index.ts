@@ -70,8 +70,10 @@ const bundleRoutes: RouteRecordRaw[] = [
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  scrollBehavior(_to, _from, savedPosition) {
-    return savedPosition || { top: 0 }
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.name === 'BundleDetail' && from.name === 'BundleDetail') return false
+    return { top: 0 }
   },
   routes: [
     ...catalogRoutes,

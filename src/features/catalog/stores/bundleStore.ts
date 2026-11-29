@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import siteConfig from '@/config'
-import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
+import type { ProductBundle, ProductBundleDetail } from '@/features/catalog/types/ProductBundle'
 import { callFrappeMethod } from '@/shared/api/frappe'
 
 export const useBundleStore = defineStore('bundles', {
@@ -12,6 +12,12 @@ export const useBundleStore = defineStore('bundles', {
     selectedIncludes: [] as string[],
   }),
   actions: {
+    fetchBundle(itemCode: string) {
+      return callFrappeMethod<ProductBundleDetail>(
+        'grupo_real_tools.ecommerce.api.product_bundle.get_product_bundle',
+        { item_code: itemCode },
+      )
+    },
     async loadBundles() {
       if (this.loading || this.list !== null) return
       this.loading = true

@@ -11,7 +11,7 @@ export const variantMatchesSelection = (
     ([name, value]) => !value || getVariantAttribute(variant, name) === value,
   )
 
-export const getAttributeGroups = (product: Product) =>
+export const getAttributeGroups = (product: Pick<Product, 'available_attributes'>) =>
   Object.entries(product.available_attributes)
     .filter(([, values]) => values.length > 0)
     .map(([name, values]) => ({ name, values }))

@@ -28,3 +28,9 @@ export interface ProductBundle {
     image?: string | null
   }[]
 }
+
+export interface ProductBundleVariant extends ProductBundle, BundleVariant {}
+
+export interface ProductBundleDetail extends ProductBundleVariant {
+  variants: ProductBundleVariant[]
+}

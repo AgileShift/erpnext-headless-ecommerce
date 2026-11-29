@@ -45,7 +45,11 @@
         <span v-if="localPrice && usdPrice" class="font-thin"> | </span>
         <span>{{ usdPrice }}</span>
       </p>
-      <p v-else class="text-neutral-700">Precio no disponible</p>
+      <p v-else class="text-neutral-700">
+        {{
+          selectionPending ? 'Seleccioná las opciones para ver el precio' : 'Precio no disponible'
+        }}
+      </p>
       <p v-if="onSale && discount" class="flex flex-wrap gap-x-2 text-sm font-bold md:text-base">
         <s v-if="originalPrice" class="text-neutral-400">{{ originalPrice }}</s>
         <span class="text-(--site-sale-text)">{{ discount }} OFF</span>
@@ -70,7 +74,7 @@
       </div>
       <div class="mt-5">
         <slot name="cart" />
-        <div class="mt-4 border-y border-neutral-200 py-4">
+        <div v-if="!selectionPending" class="mt-4 border-y border-neutral-200 py-4">
           <ContactButton
             class="w-full"
             size="lg"
@@ -108,6 +112,7 @@ const props = defineProps<{
   discount?: string | null
   availability?: string
   lastUnit?: boolean
+  selectionPending?: boolean
   whatsappMessage?: string
 }>()
 
