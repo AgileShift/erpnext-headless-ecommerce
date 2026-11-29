@@ -52,11 +52,40 @@ flowchart TD
 
 - Vue selects the branch from the route and reuses the layout and controls. Bundle cards show the parent Item
   photo, price and included pieces.
-- Python projects regular Items and their variants through `get_items()`. The bundle endpoint uses the parent Item
-  in the `Combos` group and derives availability from its components in the catalog warehouse.
+- Python projects regular Items and their variants through `get_items()`. The bundle endpoint uses the active Product Bundle relation
+  and derives availability from its components in the catalog warehouse.
 - The **Incluye** filter uses the Item Group that the bundle API returns for each component. Selecting multiple
   groups requires the bundle to include a component from each selected group.
 - Cart and WhatsApp show the bundle as one line using the parent SKU and price, with component quantities below it.
+
+### ERPNext stock and publication sources
+
+```mermaid
+flowchart TD
+    Bin1["Bin · SKU with available stock"] --> Item["Item · regular or variant SKU"]
+    Item --> ItemGate{"SKU and any template enabled?"}
+    ItemGate -->|Yes| Regular["Regular catalog and detail"]
+    ItemGate -->|No| Hidden["Omit SKU"]
+    Bundle["Active Product Bundle"] --> Parent["Virtual SKU · price and images"]
+    Bundle --> Lines["Product Bundle Item · SKUs and quantities"]
+    Parent --> BundleGate{"Bundle SKU, template, and all required pieces enabled?"}
+    Lines --> Pieces["Component Items and their templates"]
+    Pieces --> BundleGate
+    BundleGate -->|No| HiddenBundle["Omit entire bundle"]
+    BundleGate -->|Yes| Stock["Component Bins · calculate complete bundles"]
+    Stock -->|At least one| BundleList["Bundle catalog and detail"]
+    Pieces --> Includes["Includes filter · component Item Groups"]
+```
+
+Both projections use the company's default warehouse. The regular catalog reads the SKU's own Bin and omits disabled
+Items. A disabled template hides all of its variants. Category filters use the Item's group and its descendants.
+A virtual bundle parent without its own positive Bin stays out of the regular listing. Previously cached regular
+listings can still include a recently disabled SKU until the cache refreshes.
+
+The bundle query identifies bundles by their active Product Bundle relationship across all Item Groups. It omits a
+disabled parent Item and hides all of its bundle variants if the parent Item template is disabled. A disabled piece
+or piece template hides every bundle that requires it. The quantity available is limited by the stocked component
+with the fewest complete bundles. The per-site navigation label and feature flag control how the section is presented.
 
 ### Filter decisions
 
@@ -73,7 +102,7 @@ flowchart LR
 
 The bundle branch loads its list and warehouse availability through `get_bundles()`. Filter changes reuse that
 response in Vue. For example, selecting **Vestidos** and **Zapatos** keeps bundles with at least one component in
-each group. The bundle's own `Combos` group controls publication.
+each group. The parent Item Group does not supply values for this filter.
 
 ## Repository ownership
 
