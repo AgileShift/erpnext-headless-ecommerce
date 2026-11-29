@@ -56,7 +56,7 @@
         class="mt-2 inline-flex rounded-full border px-2.5 py-1 text-xs font-medium"
         :class="
           lastUnit
-            ? 'border-warning-500 bg-warning-500 text-neutral-950'
+            ? 'border-(--site-border) bg-(--site-surface-soft) text-(--site-ink)'
             : 'border-neutral-200 bg-neutral-50 text-neutral-700'
         "
       >
