@@ -194,7 +194,6 @@ import siteConfig from '@/config'
 import ProductImage from '@/shared/components/ProductImage.vue'
 import SaleBadge from '@/shared/components/SaleBadge.vue'
 import { type SelectionItem, useSelectionStore } from '@/features/cart/stores/selectionStore'
-import type { ProductVariantAttributes } from '@/features/catalog/types/Product'
 import { formatAttributeDisplayValue } from '@/features/catalog/utils/attributeFormatting'
 
 const selection = useSelectionStore()
@@ -213,65 +212,14 @@ const formatAttributes = (item: SelectionItem, includeColor = true) =>
     )
     .join(' | ')
 
-const normalizeCodePart = (value: string) =>
-  value
-    .trim()
-    .toUpperCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
-
-const getAttributeCodeParts = (attributes: ProductVariantAttributes) =>
-  Object.entries(attributes).flatMap(([name, value]) => {
-    const normalizedName = name.trim().toLowerCase()
-    const normalizedValue = normalizeCodePart(value)
-
-    if (normalizedName === 'talla') {
-      const sizeCodes: Record<string, string> = {
-        SMALL: 'S',
-        MEDIUM: 'M',
-        LARGE: 'L',
-        'EXTRA SMALL': 'XS',
-        'EXTRA LARGE': 'XL',
-      }
-
-      return [normalizedValue, sizeCodes[normalizedValue]].filter(Boolean)
-    }
-
-    return [normalizedValue, normalizedValue.replace(/\s+/g, '-')]
-  })
-
-const getProductItemCode = (item: SelectionItem) => {
-  if (item.product_item_code) {
-    return item.product_item_code
-  }
-
-  const codeParts = getAttributeCodeParts(item.attributes)
-  let itemCode = item.item_code
-  let changed = true
-
-  while (changed) {
-    changed = false
-
-    for (const codePart of codeParts) {
-      if (itemCode.toUpperCase().endsWith(`-${codePart}`)) {
-        itemCode = itemCode.slice(0, -codePart.length - 1)
-        changed = true
-      }
-    }
-  }
-
-  return itemCode
-}
+const getProductItemCode = (item: SelectionItem) => item.product_item_code || item.item_code
 
 const getProductLink = (item: SelectionItem) => {
   if (item.bundleComponents) return { path: `/combos/${encodeURIComponent(item.item_code)}` }
-  const color = item.attributes.Color
-
   return {
     name: 'Product',
     params: { id: getProductItemCode(item) },
-    query: color ? { color } : {},
+    query: { variant: item.item_code },
   }
 }
 
@@ -296,25 +244,7 @@ const cartGroups = computed(() => {
       continue
     }
 
-    const variantSuffix = /[\s-]+/g
-    const nameParts = item.item_name.split(variantSuffix)
-    const suffixes = getAttributeCodeParts(item.attributes).map((part) =>
-      normalizeCodePart(part).replace(variantSuffix, ' '),
-    )
-    let end = nameParts.length
-    while (end > 1) {
-      const suffix = suffixes.find((part) => {
-        const length = part.split(' ').length
-        return (
-          length < end && normalizeCodePart(nameParts.slice(end - length, end).join(' ')) === part
-        )
-      })
-      if (!suffix) break
-      end -= suffix.split(' ').length
-    }
-    const suffixStart = [...item.item_name.matchAll(/[\s-]+/g)][end - 1]?.index
-    const name =
-      item.product_name || item.item_name.slice(0, suffixStart ?? item.item_name.length).trim()
+    const name = item.product_name || item.item_name
     groups.set(key, { key, name, color, item, items: [item] })
   }
 

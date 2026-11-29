@@ -417,7 +417,7 @@ const getCategoryLink = (category: Category) => ({
 })
 const currentCategory = computed(() => {
   if (route.name === 'Category' || route.name === 'CategoryProduct') return route.params.category
-  if (route.name === 'Product' && productStore.currentProduct?.item_code === route.params.id) {
+  if (route.name === 'Product' && productStore.loadedProductCode === route.params.id) {
     return productStore.currentProduct?.item_group
   }
   return undefined

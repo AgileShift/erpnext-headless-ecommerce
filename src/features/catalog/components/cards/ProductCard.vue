@@ -130,7 +130,7 @@ const productUrl = computed(() => {
 
   return {
     path: router.resolve(destination).path,
-    query: cardColor.value ? { color: cardColor.value } : {},
+    query: cardColor.value ? { Color: cardColor.value } : {},
   }
 })
 

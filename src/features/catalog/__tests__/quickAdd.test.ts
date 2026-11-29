@@ -68,7 +68,7 @@ const create = () =>
       modelValue: false,
       card: product,
       color: 'Rojo',
-      productUrl: { path: '/product/p', query: { color: 'Rojo' } },
+      productUrl: { path: '/product/p' },
     },
     global: {
       stubs: {

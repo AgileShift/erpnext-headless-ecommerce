@@ -54,7 +54,7 @@
               piece.has_product_page
                 ? {
                     name: 'Product',
-                    params: { id: piece.item_code },
+                    params: { id: piece.variant_of || piece.item_code },
                     query: { variant: piece.item_code },
                   }
                 : undefined

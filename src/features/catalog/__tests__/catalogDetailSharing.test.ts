@@ -37,7 +37,7 @@ it('shares the direct product link through the native share menu', async () => {
   const share = vi.fn().mockResolvedValue(undefined)
   const writeText = vi.fn()
   vi.stubGlobal('navigator', { share, canShare: () => true, clipboard: { writeText } })
-  const wrapper = await mountDetail('/sale/producto/VESTIDO?color=Rojo', 'VESTIDO-M')
+  const wrapper = await mountDetail('/sale/producto/VESTIDO?Color=Rojo', 'VESTIDO-M')
 
   await wrapper.get('button[aria-label="Compartir"]').trigger('click')
   expect(share).toHaveBeenCalledWith({

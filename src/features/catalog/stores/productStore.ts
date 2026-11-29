@@ -277,6 +277,7 @@ export const useProductStore = defineStore('product', {
   state: () => ({
     products: [] as Product[],
     currentProduct: null as Product | null,
+    loadedProductCode: null as string | null,
     currentCategory: null as string | null,
     totalProducts: 0,
     currentPage: 1,
@@ -415,10 +416,14 @@ export const useProductStore = defineStore('product', {
     async loadProduct(itemCode: string) {
       const requestId = ++this.productRequestId
       this.loadingProduct = true
+      this.loadedProductCode = null
 
       try {
         const product = await this.fetchProduct(itemCode)
-        if (requestId === this.productRequestId) this.currentProduct = product
+        if (requestId === this.productRequestId) {
+          this.currentProduct = product
+          this.loadedProductCode = itemCode
+        }
       } catch (error) {
         if (requestId !== this.productRequestId) return
         console.error(`Product with item_code ${itemCode} could not be loaded!`, error)

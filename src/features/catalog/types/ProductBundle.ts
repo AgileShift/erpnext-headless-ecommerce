@@ -21,6 +21,7 @@ export interface ProductBundle {
     item_code: string
     item_name: string
     item_group: string
+    variant_of?: string | null
     qty: number
     has_product_page?: boolean
     unit_price?: number | null

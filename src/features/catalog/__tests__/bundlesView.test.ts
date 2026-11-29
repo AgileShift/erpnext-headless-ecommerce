@@ -166,7 +166,15 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
     price: { price_list_rate: rate },
     image: '/files/set.jpg',
     components: [
-      { item_code: 'TOP', item_name: 'Top', item_group: 'Tops', qty: 1, image: '/files/top.jpg' },
+      {
+        item_code: 'TOPMM-FUCSIA-L',
+        variant_of: 'TOPMM',
+        has_product_page: true,
+        item_name: 'Top',
+        item_group: 'Tops',
+        qty: 1,
+        image: '/files/top.jpg',
+      },
     ],
   })
   vi.spyOn(globalThis, 'fetch')
@@ -182,6 +190,7 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
     history: createMemoryHistory(),
     routes: [
       { path: '/', name: 'Home', component: { template: '<div />' } },
+      { path: '/producto/:id', name: 'Product', component: { template: '<div />' } },
       { path: '/combos', name: 'Bundles', component: { template: '<div />' } },
       { path: '/combos/:itemCode', name: 'BundleDetail', component: BundleDetailView, props: true },
     ],
@@ -190,6 +199,7 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
   const pinia = createPinia()
   const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [router, pinia] } })
   await flushPromises()
+  expect(wrapper.get('a[href="/producto/TOPMM?variant=TOPMM-FUCSIA-L"]').text()).toContain('Top')
   expect(wrapper.get('fieldset').text()).toContain('Talla')
   const breadcrumb = wrapper.get('nav[aria-label="Ruta de navegación"]')
   expect(breadcrumb.get('a[href="/combos"]').text()).toBe('Combos')

@@ -16,6 +16,7 @@ vi.hoisted(() => {
 })
 import ProductBreadcrumb from '../components/detail/ProductBreadcrumb.vue'
 import CatalogView from '../pages/CatalogView.vue'
+import ProductView from '../pages/ProductView.vue'
 import { useProductStore } from '../stores/productStore'
 import { fortechConfig } from '@/sites/fortech/config'
 import { useItemAttributeStore } from '../stores/itemAttributeStore'
@@ -39,6 +40,64 @@ const deferredResponse = () => {
 }
 
 describe('product detail loading', () => {
+  it('preselects exact ERP attributes, and keeps sibling options for SKU links', async () => {
+    const pinia = createPinia()
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'Home', component: { template: '<div />' } },
+        { path: '/producto/:id', name: 'Product', component: ProductView },
+      ],
+    })
+    const family = {
+      item_code: 'TOPMM',
+      item_name: 'Top',
+      variants: [
+        {
+          item_code: 'TOPMM-W',
+          actual_qty: 2,
+          attributes: {
+            Color: { value: 'Plateado' },
+            Talla: { value: 'Medium', abbr: 'M' },
+            Ancho: { value: 'Wide', abbr: 'W' },
+          },
+        },
+        {
+          item_code: 'TOPMM-L',
+          actual_qty: 3,
+          attributes: {
+            Color: { value: 'Plateado' },
+            Talla: { value: 'Medium', abbr: 'M' },
+            Ancho: { value: 'Long', abbr: 'L' },
+          },
+        },
+      ],
+    }
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(response(family))
+    await router.push('/producto/TOPMM?Color=Plateado&Talla=Medium&Ancho=Wide')
+    const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [pinia, router] } })
+    await flushPromises()
+    const checked = (value: string) =>
+      (wrapper.get(`input[value="${value}"]`).element as HTMLInputElement).checked
+    expect(checked('Wide')).toBe(true)
+    expect(checked('Plateado')).toBe(true)
+    expect(checked('Medium')).toBe(true)
+
+    await router.push('/producto/TOPMM?variant=TOPMM-L&Ancho=Wide')
+    await flushPromises()
+    expect(checked('Long')).toBe(true)
+    expect(checked('Wide')).toBe(false)
+
+    await router.push('/producto/TOPMM-W')
+    await flushPromises()
+    expect(checked('Wide')).toBe(true)
+    expect(checked('Long')).toBe(false)
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(
+      /\/producto\/TOPMM$/,
+    )
+    wrapper.unmount()
+  })
+
   it('keeps the latest product when an older request finishes afterward', async () => {
     const older = deferredResponse()
     const newer = deferredResponse()

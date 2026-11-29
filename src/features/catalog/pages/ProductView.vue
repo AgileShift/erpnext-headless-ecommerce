@@ -108,14 +108,6 @@ const selectedAttributes = ref<Record<string, string>>({})
 const isColorAttribute = (attributeName: string) => attributeName === 'Color'
 const isSizeAttribute = (attributeName: string) => attributeName === 'Talla'
 
-const getQueryValue = (value: unknown) => {
-  if (Array.isArray(value)) {
-    return typeof value[0] === 'string' ? value[0] : null
-  }
-
-  return typeof value === 'string' ? value : null
-}
-
 const baseAttributeGroups = computed(() => {
   if (!product.value) {
     return []
@@ -300,15 +292,6 @@ const addSelectedVariant = () => {
   )
 }
 
-const findAttributeValue = (attributeName: string, value: string | null) => {
-  if (!value) {
-    return null
-  }
-
-  const group = baseAttributeGroups.value.find((entry) => entry.name === attributeName)
-  return group?.values.includes(value) ? value : null
-}
-
 const selectOnlyAvailableOptions = (selection: Record<string, string>) => {
   const nextSelections = { ...selection }
   const colorGroup = baseAttributeGroups.value.find((group) => isColorAttribute(group.name))
@@ -344,46 +327,24 @@ const initializeSelections = () => {
     return
   }
 
-  const linkedVariant = product.value.variants.find(
-    (variant) => variant.item_code === route.query.variant,
-  )
+  const variantCode = route.query.variant
+  const linkedVariant =
+    product.value.variants.find((variant) => variant.item_code === variantCode) ??
+    product.value.variants.find((variant) => variant.item_code === route.params.id)
   if (linkedVariant) {
     selectedAttributes.value = { ...linkedVariant.attributes }
     return
   }
 
-  const nextSelections: Record<string, string> = {}
-  const colorGroup = baseAttributeGroups.value.find((group) => isColorAttribute(group.name))
-  const sizeGroup = baseAttributeGroups.value.find((group) => isSizeAttribute(group.name))
-  const queryColor = getQueryValue(route.query.color)
-  const querySize = getQueryValue(route.query.size)
+  let nextSelections: Record<string, string> = {}
+  for (const group of baseAttributeGroups.value) {
+    if (group.name === 'variant') continue
+    const value = route.query[group.name]
+    if (typeof value !== 'string' || !group.values.includes(value)) continue
 
-  if (colorGroup) {
-    const selectedColor = findAttributeValue(colorGroup.name, queryColor)
-    const selectedColorIsAvailable =
-      selectedColor &&
-      getAvailableOptions(colorGroup.name, colorGroup.values, nextSelections).some(
-        (option) => option.value === selectedColor,
-      )
-
-    if (selectedColorIsAvailable) {
-      nextSelections[colorGroup.name] = selectedColor
-    }
-  }
-
-  if (sizeGroup && querySize) {
-    const selectedSize = findAttributeValue(sizeGroup.name, querySize)
-
-    if (selectedSize) {
-      const sizeIsAvailable = getAttributeOptions(
-        sizeGroup.name,
-        sizeGroup.values,
-        nextSelections,
-      ).some((option) => option.value === selectedSize && option.available)
-
-      if (sizeIsAvailable) {
-        nextSelections[sizeGroup.name] = selectedSize
-      }
+    const candidate = { ...nextSelections, [group.name]: value }
+    if (getVariantsForSelection(candidate).some((variant) => variant.actual_qty > 0)) {
+      nextSelections = candidate
     }
   }
 
@@ -470,7 +431,7 @@ watch(
   { immediate: true },
 )
 
-watch(() => [product.value?.item_code, route.fullPath], initializeSelections, {
+watch(() => [product.value, route.fullPath], initializeSelections, {
   immediate: true,
 })
 
@@ -480,10 +441,11 @@ watch(
     displayedImage.value,
     productMetaDescription.value,
     route.fullPath,
+    productStore.loadedProductCode,
   ],
   () => {
     if (
-      product.value?.item_code !== route.params.id ||
+      productStore.loadedProductCode !== route.params.id ||
       !product.value ||
       !displayedItemName.value
     ) {

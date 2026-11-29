@@ -102,7 +102,7 @@ The detail header shares the direct product or bundle URL through the native sha
 The catalog grid and both detail pages use loading placeholders from `src/features/catalog/components/skeletons`.
 
 The bundle detail shows each included piece with its thumbnail, individual unit price when available, and a link
-to its exact variant when the API marks that product page available.
+to its Item template with the exact SKU preselected when the API marks that product page available.
 
 Catalog and Wiki method calls use the shared Frappe API v2 client in `src/shared/api/frappe.ts`. Resource stores pass
 method names and parameters to the client instead of constructing `/api` URLs or reading response envelopes directly.
@@ -197,6 +197,32 @@ product links. Product metadata uses the direct Spanish route as the canonical U
 The product detail uses **Volver a la lista** to restore a previous listing through browser history or open the
 listing for the current context. A Storefront UI breadcrumb above the gallery and product information shows the
 active section and current item.
+
+### Product attribute selection
+
+Use the Item template code in new product links. If an existing link uses a variant SKU in the path,
+the API resolves it to its Item template and returns the full available family and template code.
+A bundle component link passes the template code in the path and the exact SKU as `variant`, for
+example `/producto/TOPMM?variant=TOPMM-FUCSIA-L`.
+
+A valid `variant` takes precedence. Otherwise, an available SKU in the path preselects its attributes.
+Without either SKU match, query keys and values match exact ERPNext attributes. For example,
+`/producto/TOPMM?Ancho=Wide` selects **Wide** even if the site displays its abbreviation **W**.
+Use `Color` and `Talla` exactly as defined in ERPNext. The selector keeps only exact values compatible
+with available stock. Cart links use the saved template and SKU, falling back to the saved SKU for older entries.
+
+```mermaid
+flowchart TD
+    A["Open a template or legacy SKU link"] --> B["Resolve the template and load its available variants"]
+    B --> C{"Does variant or the path match an available SKU?"}
+    C -->|Yes| D["Prefer variant and preselect all attributes of the matching SKU"]
+    C -->|No| E["Apply exact attribute names and values, compatible with available stock"]
+    E --> F["Autoselect compatible options when only one is available"]
+    D --> G["Show selectors for the whole family"]
+    F --> G
+    G --> H["On change, recalculate compatible options and stock"]
+    H --> I["Enable Add to cart for a complete selection with sufficient stock"]
+```
 
 ### Bundle variants
 

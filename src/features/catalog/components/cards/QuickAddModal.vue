@@ -103,7 +103,7 @@ const props = defineProps<{
   modelValue: boolean
   card: Product
   color: string | null
-  productUrl: { path: string; query: { color?: string } }
+  productUrl: { path: string }
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; added: [] }>()
 const open = computed({
@@ -140,11 +140,10 @@ const previewImage = computed(() => {
 const previewPrice = computed(
   () => variant.value?.price || product.value?.price_summary || props.card.price_summary,
 )
-const previewProductUrl = computed(() => {
-  const colorGroup = groups.value.find((group) => group.name === 'Color')
-  const color = colorGroup && selection.value[colorGroup.name]
-  return { path: props.productUrl.path, query: color ? { color } : {} }
-})
+const previewProductUrl = computed(() => ({
+  path: props.productUrl.path,
+  query: selection.value,
+}))
 const limitReached = computed(
   () =>
     !!variant.value &&
