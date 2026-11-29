@@ -4,6 +4,9 @@ Vue storefront shared by Clothing Center and ForTech, with a private ERPNext int
 
 ## Local development
 
+Use Node.js 26 for local development. The Node.js versions accepted by Azure's frontend build are declared in
+`package.json` under `engines.node`.
+
 Install dependencies:
 
 ```sh
