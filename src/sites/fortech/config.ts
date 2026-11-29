@@ -34,6 +34,7 @@ export const fortechConfig: SiteConfig = {
     },
   },
   catalog: {
+    bundlesEnabled: false,
     attributeDisplay: { Color: 'value', Talla: 'abbr' },
     defaultSort: 'asc',
     filters: { initiallyOpen: ['size', 'category', 'color'] },

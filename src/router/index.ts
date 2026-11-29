@@ -6,6 +6,7 @@ import {
   type RouteRecordRaw,
 } from 'vue-router'
 
+import siteConfig from '@/config'
 import CatalogView from '@/features/catalog/pages/CatalogView.vue'
 import ContactView from '@/features/content/pages/ContactView.vue'
 import LegalDocumentView from '@/features/content/pages/LegalDocumentView.vue'
@@ -56,6 +57,21 @@ const productRoutes: RouteRecordRaw[] = [
   meta: { productDetail: true },
 }))
 
+const bundleRoutes: RouteRecordRaw[] = [
+  {
+    path: '/combos',
+    name: 'Bundles',
+    component: CatalogView,
+    props: { bundles: true },
+  },
+  {
+    path: '/combos/:itemCode',
+    name: 'BundleDetail',
+    component: () => import('@/features/catalog/pages/BundleDetailView.vue'),
+    props: true,
+  },
+]
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(_to, _from, savedPosition) {
@@ -63,6 +79,7 @@ const router = createRouter({
   },
   routes: [
     ...catalogRoutes,
+    ...(siteConfig.catalog.bundlesEnabled ? bundleRoutes : []),
     { path: '/contact', alias: '/contacto', name: 'Contact', component: ContactView },
     ...getEnabledLegalDocumentRoutes().map((documentRoute) => ({
       path: documentRoute.path,

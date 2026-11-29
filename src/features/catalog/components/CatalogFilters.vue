@@ -80,6 +80,7 @@ const props = defineProps<{
   sizes: ItemAttributeOption[]
   colors: ItemAttributeOption[]
   attributesLoaded: boolean
+  categoryOnly?: boolean
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean]; clear: [] }>()
 const selectedCategories = defineModel<string[]>('categoriesModel', { required: true })
@@ -91,7 +92,9 @@ const drawerActive = computed(() => props.open)
 const pageScrollLocked = useScrollLock(document.body)
 useTrapFocus(drawerContent, { activeState: drawerActive, initialFocus: 'container' })
 const activeCount = computed(
-  () => selectedCategories.value.length + selectedSizes.value.length + selectedColors.value.length,
+  () =>
+    selectedCategories.value.length +
+    (props.categoryOnly ? 0 : selectedSizes.value.length + selectedColors.value.length),
 )
 const contentProps = computed(() => ({
   searchable: props.searchable,
@@ -100,6 +103,7 @@ const contentProps = computed(() => ({
   sizes: props.sizes,
   colors: props.colors,
   attributesLoaded: props.attributesLoaded,
+  categoryOnly: props.categoryOnly,
 }))
 const drawerOpen = computed({
   get: () => props.open,

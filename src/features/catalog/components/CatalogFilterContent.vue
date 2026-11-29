@@ -15,7 +15,7 @@
   </div>
 
   <ul class="divide-y divide-neutral-200 border-y border-neutral-200">
-    <li>
+    <li v-if="!categoryOnly">
       <SfAccordionItem v-model="openSections.size">
         <template #summary>
           <FilterSectionSummary
@@ -40,12 +40,12 @@
     </li>
 
     <li>
-      <SfAccordionItem v-model="openSections.category">
+      <SfAccordionItem v-model="categoryOpen">
         <template #summary>
           <FilterSectionSummary
-            label="Categorías"
+            :label="categoryOnly ? 'Incluye' : 'Categorías'"
             :selected-values="selectedCategories"
-            :open="openSections.category"
+            :open="categoryOpen"
           />
         </template>
         <div class="px-2 pb-4">
@@ -98,7 +98,7 @@
       </SfAccordionItem>
     </li>
 
-    <li>
+    <li v-if="!categoryOnly">
       <SfAccordionItem v-model="openSections.color">
         <template #summary>
           <FilterSectionSummary
@@ -160,9 +160,9 @@
       @click="emit('clear')"
       >Limpiar filtros</SfButton
     >
-    <SfButton v-if="mobileActions" class="w-full" @click="emit('show-products')"
-      >Ver productos</SfButton
-    >
+    <SfButton v-if="mobileActions" class="w-full" @click="emit('show-products')">
+      {{ categoryOnly ? 'Ver combos' : 'Ver productos' }}
+    </SfButton>
   </div>
 </template>
 
@@ -195,6 +195,7 @@ const props = withDefaults(
     sizes: ItemAttributeOption[]
     colors: ItemAttributeOption[]
     attributesLoaded: boolean
+    categoryOnly?: boolean
   }>(),
   { mobileActions: false },
 )
@@ -209,9 +210,18 @@ const openSections = ref<Record<CatalogFilterSection, boolean>>({
   category: props.initiallyOpen.includes('category'),
   color: props.initiallyOpen.includes('color'),
 })
+const includesOpen = ref(true)
+const categoryOpen = computed({
+  get: () => (props.categoryOnly ? includesOpen.value : openSections.value.category),
+  set: (open: boolean) => {
+    if (props.categoryOnly) includesOpen.value = open
+    else openSections.value.category = open
+  },
+})
 const hasActiveFilters = computed(
   () =>
-    selectedCategories.value.length + selectedSizes.value.length + selectedColors.value.length > 0,
+    selectedCategories.value.length > 0 ||
+    (!props.categoryOnly && (selectedSizes.value.length > 0 || selectedColors.value.length > 0)),
 )
 const visibleCategories = computed(() => {
   const search = props.searchable ? normalizeComparableText(categorySearch.value) : ''

@@ -62,7 +62,15 @@
           <ul class="cart-product-variants divide-y divide-neutral-200 border-t border-neutral-200">
             <li v-for="item in group.items" :key="item.item_code" class="cart-variant-row py-3">
               <div class="cart-variant-label min-w-0">
-                <p v-if="variantLabel(item)" class="text-sm font-semibold">
+                <template v-if="item.bundleComponents">
+                  <p class="text-sm font-semibold">Incluye</p>
+                  <ul class="mt-1 list-disc space-y-1 pl-4 text-sm text-neutral-700">
+                    <li v-for="piece in item.bundleComponents" :key="piece.item_code">
+                      {{ bundlePieceLabel(piece, item.qty) }}
+                    </li>
+                  </ul>
+                </template>
+                <p v-else-if="variantLabel(item)" class="text-sm font-semibold">
                   {{ variantLabel(item) }}
                 </p>
               </div>
@@ -257,6 +265,7 @@ const getProductItemCode = (item: SelectionItem) => {
 }
 
 const getProductLink = (item: SelectionItem) => {
+  if (item.bundleComponents) return { path: `/combos/${encodeURIComponent(item.item_code)}` }
   const color = item.attributes.Color
 
   return {
@@ -267,6 +276,10 @@ const getProductLink = (item: SelectionItem) => {
 }
 
 const variantLabel = (item: SelectionItem) => formatAttributes(item, false)
+const bundlePieceLabel = (
+  piece: NonNullable<SelectionItem['bundleComponents']>[number],
+  qty: number,
+) => `${piece.qty * qty} × ${piece.item_name}`
 
 const cartGroups = computed(() => {
   const groups = new Map<
@@ -329,6 +342,12 @@ const whatsappMessage = computed(() => {
           `• ${group.name}`,
           formatAttributes(item),
           `Cantidad: ${item.qty}`,
+          ...(item.bundleComponents
+            ? [
+                'Incluye:',
+                ...item.bundleComponents.map((piece) => bundlePieceLabel(piece, item.qty)),
+              ]
+            : []),
           `Total: ${formatCartAmount(item.price.price_list_rate * item.qty)}`,
         ]
           .filter(Boolean)

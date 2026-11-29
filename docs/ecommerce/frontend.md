@@ -71,6 +71,26 @@ items without a saved limit do not show a count and cannot increase until refres
 The shared `SaleBadge` marks discounted catalog cards and product details. A cart image shows the badge only when
 every grouped variant has a saved discount; each variant retains its own discount information.
 
+`catalog.bundlesEnabled` controls the bundle routes and navbar links. Clothing Center enables `/combos` next to SALE
+in development and production, and ForTech disables it. The page calls the Product Bundle listing through
+Frappe API v2 and uses the same catalog grid, sort, filter panel and mobile drawer as the product listing. Bundle
+cards show the parent Item photo and price, plus included components. The **Incluye** filter requires
+each selected component Item Group and runs in Vue on the loaded listing. Cards link to `/combos/:itemCode`, where
+the bundle detail uses the product gallery and its zoom controls for the parent photo and distinct component photos.
+Returning through browser history restores
+the listing filters, sort and scroll. Bundles with a catalog price can be added from either view. The cart saves
+one line per parent SKU with a snapshot of its components. The cart and WhatsApp inquiry show component quantities
+multiplied by the number of bundles. The bundle price determines the line subtotal.
+Bundle cards also offer a direct WhatsApp inquiry with the component list. Cards and detail show the original price
+and discount percentage when ERPNext provides them.
+Product and bundle details share the breadcrumb, gallery, title, price, availability, and WhatsApp action in
+`CatalogDetail.vue`. Slots position selectors, bundle components, cart actions, and applicable policy messages.
+The detail header shares the direct product or bundle URL through the native share menu or copies it to the clipboard.
+The catalog grid and both detail pages use loading placeholders from `src/features/catalog/components/skeletons`.
+
+The bundle detail shows each included piece with its thumbnail, individual unit price when available, and a link
+to its exact variant when the API marks that product page available.
+
 Catalog and Wiki method calls use the shared Frappe API v2 client in `src/shared/api/frappe.ts`. Resource stores pass
 method names and parameters to the client instead of constructing `/api` URLs or reading response envelopes directly.
 Frappe API v2 method results are read from the `data` response property.
@@ -161,3 +181,10 @@ product links. Product metadata uses the direct Spanish route as the canonical U
 The product detail uses **Volver a la lista** to restore a previous listing through browser history or open the
 listing for the current context. A Storefront UI breadcrumb above the gallery and product information shows the
 active section and current item.
+
+### Bundle variants
+
+The bundle catalog groups matching rows by `variant_of`. All selected **Incluye** categories must match the same
+variant before grouping. A template card opens an available SKU and offers the sibling variants in the detail.
+Switching variants updates the SKU in the URL and loads its price, photos, and components. The cart and WhatsApp
+inquiry use the chosen SKU and its own components.

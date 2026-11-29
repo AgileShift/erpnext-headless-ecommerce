@@ -234,6 +234,20 @@
               <span>SALE</span>
             </SfButton>
           </li>
+          <li v-if="siteConfig.catalog.bundlesEnabled">
+            <SfButton
+              tag="router-link"
+              to="/combos"
+              :class="isCombosSection && currentSectionClass"
+              variant="tertiary"
+              size="sm"
+              class="font-semibold !text-(--site-ink) hover:!bg-(--site-surface-soft)"
+              @mouseenter="close()"
+              @click="close()"
+            >
+              Combos
+            </SfButton>
+          </li>
         </ul>
       </nav>
 
@@ -301,6 +315,16 @@
                 @click="close()"
               >
                 Sale
+              </router-link>
+            </li>
+            <li v-if="siteConfig.catalog.bundlesEnabled && isRootCategory(activeMenu)">
+              <router-link
+                to="/combos"
+                class="block px-4 py-3 text-left"
+                :class="isCombosSection && currentSectionClass"
+                @click="close()"
+              >
+                Combos
               </router-link>
             </li>
             <li v-if="isRootCategory(activeMenu)">
@@ -376,6 +400,7 @@ const siteLogo = `/${siteConfig.siteLogo}`
 const route = useRoute()
 const currentSectionClass = '!bg-(--site-surface-soft) !font-semibold'
 const isSaleSection = computed(() => route.name === 'Sale' || route.name === 'SaleProduct')
+const isCombosSection = computed(() => route.name === 'Bundles' || route.name === 'BundleDetail')
 const showAccountPreview = import.meta.env.DEV
 const productStore = useProductStore()
 const categoryStore = useCategoryStore()

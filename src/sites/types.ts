@@ -31,6 +31,7 @@ export type SiteConfig = {
     documents: Partial<Record<LegalDocumentKey, string>>
   }
   catalog: {
+    bundlesEnabled: boolean
     attributeDisplay: Record<string, AttributeDisplayMode>
     defaultSort: CatalogSort
     productCardVisibleAttributes: string[]

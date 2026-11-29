@@ -2,7 +2,7 @@
   <div class="catalog-layout" :class="{ 'catalog-layout--clothing': isClothingCenter }">
     <CatalogFilters
       v-model:open="filtersOpen"
-      v-model:categories-model="selectedCategories"
+      v-model:categories-model="activeCategories"
       v-model:sizes-model="selectedSizes"
       v-model:colors-model="selectedColors"
       :desktop-panel="isClothingCenter"
@@ -12,6 +12,7 @@
       :sizes="sizeOptions"
       :colors="colorOptions"
       :attributes-loaded="itemAttributeStore.loaded"
+      :category-only="props.bundles"
       @clear="clearFilters"
     />
     <div class="catalog-content">
@@ -42,65 +43,89 @@
             v-model="selectedSort"
             size="sm"
             class="min-w-40"
-            aria-label="Ordenar productos"
+            :aria-label="props.bundles ? 'Ordenar combos' : 'Ordenar productos'"
           >
             <option value="asc">Orden del catálogo</option>
             <option value="desc">Más recientes</option>
           </SfSelect>
         </label>
       </div>
-      <p v-if="isInitialLoading" role="status" class="mb-4 text-neutral-700">Cargando productos…</p>
+      <p v-if="isInitialLoading" role="status" class="mb-4 text-neutral-700">
+        Cargando {{ listingName }}…
+      </p>
       <div class="catalog-product-grid grid gap-6" :aria-busy="loading">
         <template v-if="isInitialLoading">
           <CatalogCardSkeleton v-for="index in skeletonCards" :key="`catalog-skeleton-${index}`" />
         </template>
 
-        <ProductCard
-          v-for="(product, index) in products"
-          :key="product.catalog_key"
-          :product="product"
-          :eager="index < eagerProductCount"
-          v-bind="$attrs"
-        />
+        <template v-if="props.bundles">
+          <BundleCard
+            v-for="bundle in visibleBundles"
+            :key="bundle.item_code"
+            :bundle="bundle"
+            :on-sale="isBundleOnSale(bundle)"
+          />
+        </template>
+        <template v-else>
+          <ProductCard
+            v-for="(product, index) in products"
+            :key="product.catalog_key"
+            :product="product"
+            :eager="index < eagerProductCount"
+            v-bind="$attrs"
+          />
+        </template>
       </div>
       <div
-        v-if="catalogErrorPage"
+        v-if="listingFailed"
         role="alert"
         class="mt-6 rounded-lg border border-neutral-300 p-6 text-center"
       >
         <p class="font-bold">
           {{
-            products.length ? 'No pudimos cargar más productos' : 'No pudimos cargar los productos'
+            hasResults
+              ? `No pudimos cargar más ${listingName}`
+              : `No pudimos cargar los ${listingName}`
           }}
         </p>
         <p class="mt-2 text-sm text-neutral-700">Revisá tu conexión e intentá de nuevo.</p>
-        <SfButton class="mt-4" @click="retryProducts">Reintentar</SfButton>
+        <SfButton class="mt-4" @click="retryListing">Reintentar</SfButton>
       </div>
       <div
-        v-else-if="!loading && !products.length"
+        v-else-if="!loading && !hasResults"
         role="status"
         class="mt-6 rounded-lg border border-neutral-200 p-6 text-center"
       >
         <p class="font-bold">
           {{
             activeFilters.length
-              ? 'No encontramos productos con estos filtros'
-              : 'No hay productos disponibles'
+              ? `No encontramos ${listingName} con estos filtros`
+              : `No hay ${listingName} disponibles`
           }}
         </p>
         <p v-if="activeFilters.length" class="mt-2 text-sm text-neutral-700">
-          Probá quitando los filtros para ver más productos.
+          Probá quitando los filtros para ver más {{ listingName }}.
         </p>
         <SfButton v-if="activeFilters.length" variant="secondary" class="mt-4" @click="clearFilters"
           >Limpiar filtros</SfButton
         >
       </div>
-      <div v-if="loading && products.length" role="status" class="mt-6 text-center">
+      <div
+        v-if="!props.bundles && loading && products.length"
+        role="status"
+        class="mt-6 text-center"
+      >
         <p class="mb-3 font-bold">Cargando más productos…</p>
         <SfLoaderCircular size="xl" />
       </div>
       <div
-        v-if="products.length && productStore.hasMoreProducts && !loading && !catalogErrorPage"
+        v-if="
+          !props.bundles &&
+          products.length &&
+          productStore.hasMoreProducts &&
+          !loading &&
+          !catalogErrorPage
+        "
         class="mt-6 text-center"
       >
         <SfButton variant="secondary" @click="loadMoreProducts">Cargar más productos</SfButton>
@@ -115,11 +140,14 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { SfButton, SfChip, SfIconCloseSm, SfLoaderCircular, SfSelect } from '@storefront-ui/vue'
-import ProductBreadcrumb from '@/features/catalog/components/ProductBreadcrumb.vue'
 import ProductCard from '@/features/catalog/components/ProductCard.vue'
+import ProductBreadcrumb from '@/features/catalog/components/ProductBreadcrumb.vue'
+import BundleCard from '@/features/catalog/components/BundleCard.vue'
 import CatalogCardSkeleton from '@/features/catalog/components/skeletons/CatalogCardSkeleton.vue'
 import CatalogFilters from '@/features/catalog/components/CatalogFilters.vue'
 import { useProductStore } from '@/features/catalog/stores/productStore'
+import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
+import { useBundleStore } from '@/features/catalog/stores/bundleStore'
 import { ROOT_CATEGORY_NAME, useCategoryStore } from '@/features/catalog/stores/categoryStore'
 import { useItemAttributeStore } from '@/features/catalog/stores/itemAttributeStore'
 import type { Category } from '@/features/catalog/types/Category'
@@ -129,6 +157,7 @@ import { compareSizeValues } from '@/features/catalog/utils/sizeOrdering'
 import siteConfig from '@/config'
 
 const props = defineProps<{
+  bundles?: boolean
   sale?: boolean
   category?: string[]
   size?: string[]
@@ -139,14 +168,13 @@ const isClothingCenter = siteConfig.id === 'clothing-center'
 const router = useRouter()
 const route = useRoute()
 const productStore = useProductStore()
+const bundleStore = useBundleStore()
 const categoryStore = useCategoryStore()
 const itemAttributeStore = useItemAttributeStore()
 
 // Reactive state
 const products = computed(() => productStore.products)
-const loading = computed(() => productStore.loading)
 const catalogErrorPage = computed(() => productStore.catalogErrorPage)
-const isInitialLoading = computed(() => loading.value && products.value.length === 0)
 const skeletonCards = Array.from({ length: 12 }, (_, index) => index + 1)
 const eagerProductCount =
   window.innerWidth >= 1280 ? 5 : window.innerWidth >= 1024 ? 4 : window.innerWidth >= 768 ? 3 : 2
@@ -155,7 +183,66 @@ const filtersOpen = ref(false)
 const selectedCategories = ref<string[]>([...(props.category || [])])
 const selectedSizes = ref<string[]>([...(props.size || [])])
 const selectedColors = ref<string[]>([...(props.color || [])])
-const { catalogSort: selectedSort } = storeToRefs(productStore)
+const { catalogSort } = storeToRefs(productStore)
+const { sort: bundleSort, selectedIncludes, list: bundleList } = storeToRefs(bundleStore)
+const selectedSort = computed({
+  get: () => (props.bundles ? bundleSort.value : catalogSort.value),
+  set: (sort) => {
+    if (props.bundles) bundleSort.value = sort
+    else catalogSort.value = sort
+  },
+})
+const activeCategories = computed({
+  get: () => (props.bundles ? selectedIncludes.value : selectedCategories.value),
+  set: (categories) => {
+    if (props.bundles) selectedIncludes.value = categories
+    else selectedCategories.value = categories
+  },
+})
+const bundleGroups = computed(() =>
+  [
+    ...new Set(
+      bundleList.value?.flatMap((bundle) => bundle.components.map((piece) => piece.item_group)),
+    ),
+  ].sort((first, second) => first.localeCompare(second, 'es')),
+)
+const templatesWithoutFullDiscount = computed(
+  () =>
+    new Set(
+      bundleList.value?.flatMap((bundle) =>
+        bundle.variant_of && !bundle.price.formatted_discount_percent ? [bundle.variant_of] : [],
+      ),
+    ),
+)
+const isBundleOnSale = (bundle: ProductBundle) =>
+  bundle.variant_of
+    ? !templatesWithoutFullDiscount.value.has(bundle.variant_of)
+    : Boolean(bundle.price.formatted_discount_percent)
+
+const visibleBundles = computed(() => {
+  const matches = (bundleList.value ?? []).filter((bundle) =>
+    selectedIncludes.value.every((group) =>
+      bundle.components.some((piece) => piece.item_group === group),
+    ),
+  )
+  // The bundle endpoint returns newest first.
+  if (bundleSort.value === 'asc') matches.reverse()
+  const groups = new Map<string, ProductBundle>()
+  for (const bundle of matches) {
+    const key = bundle.variant_of || bundle.item_code
+    if (!groups.has(key)) groups.set(key, bundle)
+  }
+  return [...groups.values()]
+})
+const listingName = computed(() => (props.bundles ? 'combos' : 'productos'))
+const hasResults = computed(
+  () => (props.bundles ? visibleBundles.value : products.value).length > 0,
+)
+const loading = computed(() => (props.bundles ? bundleStore.loading : productStore.loading))
+const listingFailed = computed(() =>
+  props.bundles ? bundleStore.failed : Boolean(catalogErrorPage.value),
+)
+const isInitialLoading = computed(() => loading.value && !hasResults.value)
 
 const getLeafCategoryNames = (node: Category): string[] => {
   if (!node.children.length) {
@@ -172,7 +259,9 @@ const getLeafCategoryNames = (node: Category): string[] => {
 }
 
 const categoryOptions = computed(() =>
-  Array.from(new Set(getLeafCategoryNames(categoryStore.categoryTree))),
+  props.bundles
+    ? bundleGroups.value
+    : Array.from(new Set(getLeafCategoryNames(categoryStore.categoryTree))),
 )
 const sizeOptions = computed(() =>
   [...itemAttributeStore.sizes].sort((firstSize, secondSize) =>
@@ -189,23 +278,27 @@ const getAttributeOptionLabel = (
   return formatAttributeDisplayValue(attributeName, value, option?.abbr)
 }
 
-const activeFilters = computed(() => [
-  ...selectedSizes.value.map((value) => ({
-    type: 'size',
-    value,
-    label: `Talla: ${getAttributeOptionLabel('Talla', value, sizeOptions.value)}`,
-  })),
-  ...selectedCategories.value.map((value) => ({ type: 'category', value, label: value })),
-  ...selectedColors.value.map((value) => ({
-    type: 'color',
-    value,
-    label: getAttributeOptionLabel('Color', value, colorOptions.value),
-  })),
-])
+const activeFilters = computed(() =>
+  props.bundles
+    ? selectedIncludes.value.map((value) => ({ type: 'category', value, label: value }))
+    : [
+        ...selectedSizes.value.map((value) => ({
+          type: 'size',
+          value,
+          label: `Talla: ${getAttributeOptionLabel('Talla', value, sizeOptions.value)}`,
+        })),
+        ...selectedCategories.value.map((value) => ({ type: 'category', value, label: value })),
+        ...selectedColors.value.map((value) => ({
+          type: 'color',
+          value,
+          label: getAttributeOptionLabel('Color', value, colorOptions.value),
+        })),
+      ],
+)
 
 const removeFilter = (type: string, value: string) => {
   const valuesByType: Record<string, string[]> = {
-    category: selectedCategories.value,
+    category: activeCategories.value,
     size: selectedSizes.value,
     color: selectedColors.value,
   }
@@ -221,6 +314,7 @@ const removeFilter = (type: string, value: string) => {
 }
 
 const applyFilters = async (closeFilters = false) => {
+  if (props.bundles) return
   const nextCategories = selectedCategories.value.map((value) => value.trim()).filter(Boolean)
   const nextSizes = selectedSizes.value.filter(Boolean)
   const nextColors = selectedColors.value.filter(Boolean)
@@ -262,6 +356,10 @@ const applyFilters = async (closeFilters = false) => {
 }
 
 const clearFilters = async () => {
+  if (props.bundles) {
+    selectedIncludes.value = []
+    return
+  }
   selectedCategories.value = []
   selectedSizes.value = []
   selectedColors.value = []
@@ -289,12 +387,14 @@ const retryProducts = () =>
     selectedSort.value,
   )
 
+const retryListing = () => (props.bundles ? bundleStore.loadBundles() : retryProducts())
 let observer: IntersectionObserver | undefined
 const setupIntersectionObserver = () => {
   if (!loadMoreTrigger.value || typeof IntersectionObserver === 'undefined') return
   observer = new IntersectionObserver(async (entries) => {
     if (
       entries[0].isIntersecting &&
+      !props.bundles &&
       !productStore.loading &&
       !productStore.catalogErrorPage &&
       productStore.hasMoreProducts
@@ -308,13 +408,18 @@ const setupIntersectionObserver = () => {
 
 watch(
   () => ({
+    isBundleListing: props.bundles,
     newSale: props.sale,
     newCategory: props.category,
     newSize: props.size,
     newColor: props.color,
-    newSort: selectedSort.value,
+    newSort: catalogSort.value,
   }),
-  ({ newSale, newCategory, newSize, newColor, newSort }) => {
+  ({ isBundleListing, newSale, newCategory, newSize, newColor, newSort }) => {
+    if (isBundleListing) {
+      void bundleStore.loadBundles()
+      return
+    }
     selectedCategories.value = [...(newCategory || [])]
     selectedSizes.value = [...(newSize || [])]
     selectedColors.value = [...(newColor || [])]
@@ -331,11 +436,16 @@ watch(
   { deep: true },
 )
 
-onMounted(() => {
-  setupIntersectionObserver()
-  categoryStore.loadCategories()
-  itemAttributeStore.loadItemAttributes()
-})
+onMounted(setupIntersectionObserver)
+watch(
+  () => props.bundles,
+  (isBundleListing) => {
+    if (isBundleListing) return
+    void categoryStore.loadCategories()
+    void itemAttributeStore.loadItemAttributes()
+  },
+  { immediate: true },
+)
 onUnmounted(() => observer?.disconnect())
 </script>
 

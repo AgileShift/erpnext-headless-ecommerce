@@ -32,6 +32,49 @@ flowchart TD
     Path --> Active["Navbar · highlight child and ancestors"]
 ```
 
+## Shared catalog for products and bundles
+
+Clothing Center enables bundles through its site configuration. ForTech disables them. Both branches share one catalog layout. The route selects
+the listing source, the available filters and the card.
+
+```mermaid
+flowchart TD
+    Visitor["Shopper opens a catalog URL"] --> Route{"Catalog route"}
+    Route -->|"/, /category/…, /sale"| Products["Product listing"]
+    Route -->|"/combos · Clothing Center"| Bundles["Product Bundle listing"]
+    Products --> ItemsAPI["Frappe v2 · get_items()"]
+    Bundles --> BundlesAPI["Frappe v2 · get_bundles()"]
+    ItemsAPI --> ProductUI["Product card · category, size and color filters"]
+    BundlesAPI --> BundleUI["Bundle card · filter by included categories"]
+    ProductUI --> Layout["Shared Vue catalog · grid, filter panel and drawer, sort and feedback"]
+    BundleUI --> Layout
+```
+
+- Vue selects the branch from the route and reuses the layout and controls. Bundle cards show the parent Item
+  photo, price and included pieces.
+- Python projects regular Items and their variants through `get_items()`. The bundle endpoint uses the parent Item
+  in the `Combos` group and derives availability from its components in the catalog warehouse.
+- The **Incluye** filter uses the Item Group that the bundle API returns for each component. Selecting multiple
+  groups requires the bundle to include a component from each selected group.
+- Cart and WhatsApp show the bundle as one line using the parent SKU and price, with component quantities below it.
+
+### Filter decisions
+
+```mermaid
+flowchart LR
+    Selection["Shopper changes a filter"] --> Branch{"Active catalog branch"}
+    Branch -->|Products| ProductFilters["Vue sends item_group and attributes"]
+    ProductFilters --> ProductQuery["Python filters variants before pagination"]
+    ProductQuery --> Grid["Shared results grid"]
+    Branch -->|Bundles| BundleFilters["Vue reads each component's item_group"]
+    BundleFilters --> Includes["Keep bundles containing every selected group"]
+    Includes --> Grid
+```
+
+The bundle branch loads its list and warehouse availability through `get_bundles()`. Filter changes reuse that
+response in Vue. For example, selecting **Vestidos** and **Zapatos** keeps bundles with at least one component in
+each group. The bundle's own `Combos` group controls publication.
+
 ## Repository ownership
 
 | Checkout         | Project responsibility                                                                                                                                   |
