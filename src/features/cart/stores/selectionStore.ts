@@ -5,8 +5,8 @@ import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
 const STORAGE_KEY = 'local-selection'
 
 export interface SelectionItem {
-  item_code: string
-  product_item_code?: string
+  product_code: string
+  product_template_code?: string
   product_name?: string
   item_name: string
   image: string
@@ -53,7 +53,7 @@ export const useSelectionStore = defineStore('selection', {
 
       const availableQty = Number.isFinite(maxQty) ? Math.floor(maxQty) : undefined
       const existingItem = this.items.find(
-        (selectionItem) => selectionItem.item_code === item.item_code,
+        (selectionItem) => selectionItem.product_code === item.product_code,
       )
 
       if (existingItem) {
@@ -74,11 +74,11 @@ export const useSelectionStore = defineStore('selection', {
       this.persist()
     },
 
-    setQuantity(itemCode: string, qty: number) {
-      const item = this.items.find((entry) => entry.item_code === itemCode)
+    setQuantity(productCode: string, qty: number) {
+      const item = this.items.find((entry) => entry.product_code === productCode)
       if (!item || !Number.isSafeInteger(qty) || qty < 0) return
       if (qty === 0) {
-        this.removeItem(itemCode)
+        this.removeItem(productCode)
         return
       }
       if (qty > item.qty && (item.maxQty === undefined || qty > item.maxQty)) return
@@ -87,8 +87,8 @@ export const useSelectionStore = defineStore('selection', {
       this.persist()
     },
 
-    removeItem(itemCode: string) {
-      this.items = this.items.filter((item) => item.item_code !== itemCode)
+    removeItem(productCode: string) {
+      this.items = this.items.filter((item) => item.product_code !== productCode)
       this.persist()
     },
 

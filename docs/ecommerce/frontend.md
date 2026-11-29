@@ -209,7 +209,9 @@ A valid `variant` takes precedence. Otherwise, an available SKU in the path pres
 Without either SKU match, query keys and values match exact ERPNext attributes. For example,
 `/producto/TOPMM?Ancho=Wide` selects **Wide** even if the site displays its abbreviation **W**.
 Use `Color` and `Talla` exactly as defined in ERPNext. The selector keeps only exact values compatible
-with available stock. Cart links use the saved template and SKU, falling back to the saved SKU for older entries.
+with available stock. Cart lines store the SKU as `product_code` and the template, when applicable, as
+`product_template_code`. Product links use the template in the path and the SKU as `variant`. Standalone products
+use their code directly. Bundle links always open the exact bundle SKU.
 
 ```mermaid
 flowchart TD

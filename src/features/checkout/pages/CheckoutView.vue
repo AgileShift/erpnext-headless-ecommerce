@@ -132,7 +132,7 @@ const deliveryOptions = [
             {{ cart.count }} {{ cart.count === 1 ? 'unidad' : 'unidades' }}
           </p>
           <ul class="my-3 divide-y divide-neutral-200">
-            <li v-for="item in cart.items" :key="item.item_code" class="flex gap-3 py-3 text-sm">
+            <li v-for="item in cart.items" :key="item.product_code" class="flex gap-3 py-3 text-sm">
               <div class="h-16 w-12 shrink-0 overflow-hidden rounded bg-neutral-100">
                 <ProductImage
                   :src="item.image"

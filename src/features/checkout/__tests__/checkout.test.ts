@@ -35,7 +35,7 @@ describe('checkout preview', () => {
     const cart = useSelectionStore()
     cart.items = [
       {
-        item_code: 'test',
+        product_code: 'test',
         item_name: 'Sandalia',
         image: '',
         attributes: {},

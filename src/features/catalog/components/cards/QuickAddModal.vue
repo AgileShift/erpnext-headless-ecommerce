@@ -147,7 +147,7 @@ const previewProductUrl = computed(() => ({
 const limitReached = computed(
   () =>
     !!variant.value &&
-    (cart.items.find((item) => item.item_code === variant.value?.item_code)?.qty || 0) >=
+    (cart.items.find((item) => item.product_code === variant.value?.item_code)?.qty || 0) >=
       variant.value.actual_qty,
 )
 const canAdd = computed(
@@ -166,8 +166,10 @@ const add = () => {
   const item = variant.value
   cart.addItem(
     {
-      item_code: item.item_code,
-      product_item_code: product.value.item_code,
+      product_code: item.item_code,
+      ...(product.value.item_code !== item.item_code && {
+        product_template_code: product.value.item_code,
+      }),
       product_name: product.value.item_name,
       item_name: item.item_name,
       image: item.image,

@@ -107,7 +107,10 @@ describe('quick add', () => {
       .findAll('button')
       .find((button) => button.text() === 'Agregar al carrito')!
       .trigger('click')
-    expect(useSelectionStore().items[0]).toMatchObject({ item_code: 'red-small' })
+    expect(useSelectionStore().items[0]).toMatchObject({
+      product_code: 'red-small',
+      product_template_code: 'p',
+    })
   })
 
   it('loads full variants, preserves the card color and adds the selected size once', async () => {
@@ -121,7 +124,7 @@ describe('quick add', () => {
       .findAll('button')
       .find((button) => button.text() === 'Agregar al carrito')!
       .trigger('click')
-    expect(useSelectionStore().items[0]).toMatchObject({ item_code: 'red-m', qty: 1 })
+    expect(useSelectionStore().items[0]).toMatchObject({ product_code: 'red-m', qty: 1 })
     expect(wrapper.emitted('added')).toHaveLength(1)
     await wrapper.setProps({ modelValue: false })
     await wrapper.setProps({ modelValue: true })
@@ -149,7 +152,7 @@ describe('quick add', () => {
     const wrapper = create()
     await wrapper.setProps({ modelValue: true })
     await flushPromises()
-    expect(useSelectionStore().items[0]).toMatchObject({ item_code: 'single', qty: 1 })
+    expect(useSelectionStore().items[0]).toMatchObject({ product_code: 'single', qty: 1 })
     expect(wrapper.emitted('added')).toHaveLength(1)
   })
 })

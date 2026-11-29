@@ -126,7 +126,8 @@ it('retries the bundle listing and requires every included category without anot
   await card.get('button').trigger('click')
   const selection = useSelectionStore(pinia)
   expect(selection.items).toHaveLength(1)
-  expect(selection.items[0]).toMatchObject({ item_code: 'COMBO', qty: 1, maxQty: 2 })
+  expect(selection.items[0]).toMatchObject({ product_code: 'COMBO', qty: 1, maxQty: 2 })
+  expect(selection.items[0]).not.toHaveProperty('product_template_code')
   wrapper.unmount()
 
   const cart = mount(CartView, { global: { plugins: [router, pinia] } })
@@ -219,7 +220,8 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
     .find((button) => button.text() === 'Agregar al carrito')!
     .trigger('click')
   expect(useSelectionStore(pinia).items[0]).toMatchObject({
-    item_code: 'SET-M',
+    product_code: 'SET-M',
+    product_template_code: 'SET',
     price: { price_list_rate: 30 },
   })
   wrapper.unmount()

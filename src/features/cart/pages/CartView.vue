@@ -60,7 +60,7 @@
             </p>
           </div>
           <ul class="cart-product-variants divide-y divide-neutral-200 border-t border-neutral-200">
-            <li v-for="item in group.items" :key="item.item_code" class="cart-variant-row py-3">
+            <li v-for="item in group.items" :key="item.product_code" class="cart-variant-row py-3">
               <div class="cart-variant-label min-w-0">
                 <template v-if="item.bundleComponents">
                   <p class="text-sm font-semibold">Incluye</p>
@@ -88,7 +88,7 @@
                       class="!h-10 !w-7 !rounded-l-full !text-neutral-900 disabled:!text-neutral-400"
                       aria-label="Reducir cantidad"
                       :disabled="item.qty <= 1"
-                      @click="selection.setQuantity(item.item_code, item.qty - 1)"
+                      @click="selection.setQuantity(item.product_code, item.qty - 1)"
                       ><SfIconRemove size="sm"
                     /></SfButton>
                     <output
@@ -103,7 +103,7 @@
                       class="!h-10 !w-7 !rounded-r-full !text-neutral-900 disabled:!text-neutral-400"
                       aria-label="Aumentar cantidad"
                       :disabled="item.maxQty === undefined || item.qty >= item.maxQty"
-                      @click="selection.setQuantity(item.item_code, item.qty + 1)"
+                      @click="selection.setQuantity(item.product_code, item.qty + 1)"
                       ><SfIconAdd size="sm"
                     /></SfButton>
                   </div>
@@ -122,7 +122,7 @@
                   square
                   class="!h-10 !w-10 !text-neutral-600"
                   :aria-label="`Quitar ${variantLabel(item) || group.name} del carrito`"
-                  @click="selection.removeItem(item.item_code)"
+                  @click="selection.removeItem(item.product_code)"
                 >
                   <SfIconDelete size="sm" aria-hidden="true" />
                 </SfButton>
@@ -212,14 +212,12 @@ const formatAttributes = (item: SelectionItem, includeColor = true) =>
     )
     .join(' | ')
 
-const getProductItemCode = (item: SelectionItem) => item.product_item_code || item.item_code
-
 const getProductLink = (item: SelectionItem) => {
-  if (item.bundleComponents) return { path: `/combos/${encodeURIComponent(item.item_code)}` }
+  if (item.bundleComponents) return { path: `/combos/${encodeURIComponent(item.product_code)}` }
   return {
     name: 'Product',
-    params: { id: getProductItemCode(item) },
-    query: { variant: item.item_code },
+    params: { id: item.product_template_code ?? item.product_code },
+    query: item.product_template_code ? { variant: item.product_code } : {},
   }
 }
 
@@ -237,7 +235,10 @@ const cartGroups = computed(() => {
 
   for (const item of selection.items) {
     const color = item.attributes.Color
-    const key = JSON.stringify([getProductItemCode(item), color ?? ''])
+    const code = item.bundleComponents
+      ? item.product_code
+      : (item.product_template_code ?? item.product_code)
+    const key = JSON.stringify([code, color ?? ''])
     const group = groups.get(key)
     if (group) {
       group.items.push(item)

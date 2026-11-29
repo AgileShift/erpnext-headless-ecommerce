@@ -26,7 +26,7 @@ const selection = useSelectionStore()
 const added = ref(false)
 const rate = computed(() => props.bundle.price.price_list_rate)
 const count = computed(
-  () => selection.items.find((item) => item.item_code === props.bundle.item_code)?.qty ?? 0,
+  () => selection.items.find((item) => item.product_code === props.bundle.item_code)?.qty ?? 0,
 )
 const canAdd = computed(
   () =>
@@ -49,7 +49,8 @@ const add = () => {
   const amounts = formatCatalogAmounts(amount)
   selection.addItem(
     {
-      item_code: bundle.item_code,
+      product_code: bundle.item_code,
+      ...(bundle.variant_of && { product_template_code: bundle.variant_of }),
       item_name: bundle.item_name,
       image: resolveProductImageUrl(bundle.image, siteConfig.apiBaseUrl),
       attributes: {},

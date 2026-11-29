@@ -238,8 +238,8 @@ const selectionItemQty = computed(() => {
   }
 
   return (
-    selectionStore.items.find((item) => item.item_code === selectedVariant.value?.item_code)?.qty ||
-    0
+    selectionStore.items.find((item) => item.product_code === selectedVariant.value?.item_code)
+      ?.qty || 0
   )
 })
 
@@ -273,15 +273,17 @@ const selectionButtonLabel = computed(() => {
 })
 
 const addSelectedVariant = () => {
-  if (!canAddSelection.value || !selectedVariant.value) {
+  if (!canAddSelection.value || !selectedVariant.value || !product.value) {
     return
   }
 
   selectionStore.addItem(
     {
-      item_code: selectedVariant.value.item_code,
-      product_item_code: product.value?.item_code,
-      product_name: product.value?.item_name,
+      product_code: selectedVariant.value.item_code,
+      ...(product.value.item_code !== selectedVariant.value.item_code && {
+        product_template_code: product.value.item_code,
+      }),
+      product_name: product.value.item_name,
       item_name: selectedVariant.value.item_name,
       image: selectedVariant.value.image,
       attributes: selectedVariant.value.attributes,
