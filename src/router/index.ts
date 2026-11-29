@@ -6,13 +6,9 @@ import {
   type RouteRecordRaw,
 } from 'vue-router'
 
-import siteConfig from '@/config'
 import CatalogView from '@/features/catalog/pages/CatalogView.vue'
-import ContactView from '@/features/content/pages/ContactView.vue'
-import LegalDocumentView from '@/features/content/pages/LegalDocumentView.vue'
-import ProductView from '@/features/catalog/pages/ProductView.vue'
-import SelectionView from '@/features/cart/pages/CartView.vue'
 import { getEnabledLegalDocumentRoutes } from '@/router/legalRoutes'
+import siteConfig from '@/config'
 
 const getQueryValues = (value: RouteLocationNormalizedLoaded['query'][string]) => {
   if (Array.isArray(value)) {
@@ -53,7 +49,7 @@ const productRoutes: RouteRecordRaw[] = [
   },
 ].map((route) => ({
   ...route,
-  component: ProductView,
+  component: () => import('@/features/catalog/pages/ProductView.vue'),
   meta: { productDetail: true },
 }))
 
@@ -80,11 +76,16 @@ const router = createRouter({
   routes: [
     ...catalogRoutes,
     ...(siteConfig.catalog.bundlesEnabled ? bundleRoutes : []),
-    { path: '/contact', alias: '/contacto', name: 'Contact', component: ContactView },
+    {
+      path: '/contact',
+      alias: '/contacto',
+      name: 'Contact',
+      component: () => import('@/features/content/pages/ContactView.vue'),
+    },
     ...getEnabledLegalDocumentRoutes().map((documentRoute) => ({
       path: documentRoute.path,
       name: documentRoute.path,
-      component: LegalDocumentView,
+      component: () => import('@/features/content/pages/LegalDocumentView.vue'),
       props: { docKey: documentRoute.key },
       meta: { legalDocument: true },
     })),
@@ -93,7 +94,7 @@ const router = createRouter({
       path: '/cart',
       alias: '/selection',
       name: 'Selection',
-      component: SelectionView,
+      component: () => import('@/features/cart/pages/CartView.vue'),
     },
     ...previewRoutes,
     {

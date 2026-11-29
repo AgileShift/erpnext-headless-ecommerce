@@ -25,13 +25,11 @@ npm run dev
 npm run type-check
 npm run test:unit -- --run
 npm run build
+npm run lint
+npm run format:check
 ```
 
-Run ESLint without `--fix` when using it only for verification:
-
-```sh
-npx eslint src
-```
+Use `npm run lint:fix` and `npm run format` when you want to apply fixes.
 
 ## Project documentation
 

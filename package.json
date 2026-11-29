@@ -13,8 +13,10 @@
     "audit:trust": "node scripts/audit-trust-readiness.mjs",
     "audit:trust:live": "node scripts/audit-live-trust.mjs",
     "type-check": "vue-tsc --build --force",
-    "lint": "eslint . --fix",
-    "format": "prettier --write src/",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "devhost": "vite --host"
   },
   "dependencies": {

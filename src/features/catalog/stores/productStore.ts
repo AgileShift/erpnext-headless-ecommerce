@@ -301,6 +301,7 @@ export const useProductStore = defineStore('product', {
     limit: 33,
     loading: false,
     loadingProduct: false,
+    productRequestId: 0,
     catalogSort: siteConfig.catalog.defaultSort,
     hasMoreProducts: true,
     catalogRequestKey: '',
@@ -430,15 +431,18 @@ export const useProductStore = defineStore('product', {
     },
 
     async loadProduct(itemCode: string) {
+      const requestId = ++this.productRequestId
       this.loadingProduct = true
 
       try {
-        this.currentProduct = await this.fetchProduct(itemCode)
+        const product = await this.fetchProduct(itemCode)
+        if (requestId === this.productRequestId) this.currentProduct = product
       } catch (error) {
+        if (requestId !== this.productRequestId) return
         console.error(`Product with item_code ${itemCode} could not be loaded!`, error)
         this.currentProduct = null
       } finally {
-        this.loadingProduct = false
+        if (requestId === this.productRequestId) this.loadingProduct = false
       }
     },
   },
