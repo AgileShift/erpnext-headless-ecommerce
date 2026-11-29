@@ -44,7 +44,7 @@
           <SfButton
             v-if="showAccountPreview"
             tag="router-link"
-            :to="{ name: 'AccountAccess', query: route.path === '/cart' ? { from: 'cart' } : {} }"
+            :to="{ name: 'AccountAccess', query: isCartSection ? { from: 'cart' } : {} }"
             aria-label="Mi cuenta"
             title="Mi cuenta"
             class="bg-transparent !text-white hover:bg-primary-800 active:bg-primary-900"
@@ -62,7 +62,12 @@
                 : 'Carrito'
             "
             title="Carrito"
-            class="relative bg-transparent !text-white hover:bg-primary-800 active:bg-primary-900"
+            class="relative"
+            :class="
+              isCartSection
+                ? '!bg-white !text-(--site-ink)'
+                : 'bg-transparent !text-white hover:bg-primary-800 active:bg-primary-900'
+            "
             variant="tertiary"
             square
           >
@@ -328,7 +333,12 @@
               </router-link>
             </li>
             <li v-if="isRootCategory(activeMenu)">
-              <router-link to="/cart" class="block px-4 py-3 text-left" @click="close()">
+              <router-link
+                to="/cart"
+                class="block px-4 py-3 text-left"
+                :class="isCartSection && currentSectionClass"
+                @click="close()"
+              >
                 Carrito
                 <span v-if="selection.count" class="font-semibold">({{ selection.count }})</span>
               </router-link>
@@ -399,6 +409,7 @@ import { useSelectionStore } from '@/features/cart/stores/selectionStore'
 const siteLogo = `/${siteConfig.siteLogo}`
 const route = useRoute()
 const currentSectionClass = '!bg-(--site-surface-soft) !font-semibold'
+const isCartSection = computed(() => route.name === 'Selection')
 const isSaleSection = computed(() => route.name === 'Sale' || route.name === 'SaleProduct')
 const isCombosSection = computed(() => route.name === 'Bundles' || route.name === 'BundleDetail')
 const showAccountPreview = import.meta.env.DEV

@@ -94,7 +94,7 @@ const router = createRouter({
     ...productRoutes,
     {
       path: '/cart',
-      alias: '/selection',
+      alias: ['/carrito', '/selection'],
       name: 'Selection',
       component: () => import('@/features/cart/pages/CartView.vue'),
     },

@@ -226,6 +226,9 @@ flowchart TD
     H --> I["Enable Add to cart for a complete selection with sufficient stock"]
 ```
 
+The cart is available at `/cart`, with `/carrito` and `/selection` as aliases. All three paths highlight the
+cart in the header and mobile menu.
+
 ### Bundle variants
 
 The bundle catalog groups matching rows by `variant_of`. All selected **Incluye** categories must match the same
