@@ -90,6 +90,7 @@
           <li v-for="(menuNode, index) in content.children" :key="menuNode.name">
             <SfButton
               v-if="hasCategoryChildren(menuNode)"
+              :class="isCurrentCategory(menuNode) && currentSectionClass"
               ref="triggerRefs"
               variant="tertiary"
               size="sm"
@@ -110,6 +111,7 @@
               @mouseenter="close()"
               tag="router-link"
               :to="getCategoryLink(menuNode)"
+              :class="isCurrentCategory(menuNode) && currentSectionClass"
               variant="tertiary"
               size="sm"
               class="group !text-(--site-ink) hover:!bg-(--site-surface-soft) hover:!text-(--site-ink) active:!bg-primary-200"
@@ -216,6 +218,7 @@
               @mouseenter="close()"
               tag="router-link"
               to="/sale"
+              :class="route.name === 'Sale' && currentSectionClass"
               variant="tertiary"
               size="sm"
               class="group font-semibold !text-(--site-accent-strong) hover:!bg-(--site-surface-soft) active:!bg-primary-200"
@@ -283,7 +286,12 @@
               </SfListItem>
             </li>
             <li v-if="isRootCategory(activeMenu)">
-              <router-link to="/sale" class="block px-4 py-3 text-left" @click="close()">
+              <router-link
+                to="/sale"
+                class="block px-4 py-3 text-left"
+                :class="route.name === 'Sale' && currentSectionClass"
+                @click="close()"
+              >
                 Sale
               </router-link>
             </li>
@@ -350,6 +358,7 @@ import { useSelectionStore } from '@/features/cart/stores/selectionStore'
 
 const siteLogo = `/${siteConfig.siteLogo}`
 const route = useRoute()
+const currentSectionClass = '!bg-(--site-surface-soft) underline underline-offset-4'
 const showAccountPreview = import.meta.env.DEV
 const categoryStore = useCategoryStore()
 const selection = useSelectionStore()
@@ -361,6 +370,10 @@ onMounted(() => {
 
 const getCategoryLink = (category: Category) => `/category/${encodeURIComponent(category.name)}`
 const hasCategoryChildren = (category: Category) => category.children.length > 0
+const isCurrentCategory = (category: Category): boolean =>
+  route.name === 'Category' && (
+    route.params.category === category.name || category.children.some(isCurrentCategory)
+  )
 const getLeafChildren = (category: Category) =>
   category.children.filter((child) => !hasCategoryChildren(child))
 const getGroupChildren = (category: Category) =>
