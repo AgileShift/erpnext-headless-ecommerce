@@ -178,7 +178,7 @@ import {
   SfListItem,
   SfThumbnail,
 } from '@storefront-ui/vue'
-import FilterSectionSummary from '@/features/catalog/components/FilterSectionSummary.vue'
+import FilterSectionSummary from './FilterSectionSummary.vue'
 import ProductAttributeChip from '@/features/catalog/components/ProductAttributeChip.vue'
 import type { ItemAttributeOption } from '@/features/catalog/types/ItemAttribute'
 import type { CatalogFilterSection } from '@/sites/types'

@@ -14,7 +14,7 @@ vi.hoisted(() => {
     }),
   })
 })
-import ProductBreadcrumb from '../components/ProductBreadcrumb.vue'
+import ProductBreadcrumb from '../components/detail/ProductBreadcrumb.vue'
 import CatalogView from '../pages/CatalogView.vue'
 import { useProductStore } from '../stores/productStore'
 import { fortechConfig } from '@/sites/fortech/config'

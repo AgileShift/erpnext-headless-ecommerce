@@ -18,10 +18,9 @@ src/
     utils/         metadata, contact links and consent
   router/          public routes, legal routes and development preview routes
   assets/          shared styles
-  app/layouts/     shared storefront shell
   sites/           site profiles, hostname resolver and themes
   config.ts        active site configuration
-  App.vue          application shell
+  App.vue          shared storefront shell
   main.ts          bootstrap
 ```
 
@@ -29,6 +28,20 @@ Keep feature-specific components and types in their feature. Move code to shared
 multiple features. Use absolute `@/` imports across features; relative imports within a feature are fine.
 Preserve cart storage keys and existing public URLs when reorganizing code. Preview data must never be
 used as a production fallback. Do not add backend dependencies to render a preview.
+
+`App.vue` renders the navigation and footer around the route. Its `<main>` landmark contains the routed page.
+
+Catalog components are grouped by responsibility:
+
+```text
+features/catalog/components/
+  cards/       listing cards and quick add
+  detail/      detail layout, gallery, breadcrumbs, and back navigation
+  filters/     filter controls and section summaries
+  skeletons/   catalog and detail loading placeholders
+```
+
+Components reused across these groups stay at the root of the feature's components directory.
 
 ## Site identity and themes
 
@@ -39,7 +52,7 @@ continue to use Clothing Center. Both sites use the same cart flow.
 
 The app sets `data-site` on the document before mounting Vue. The shared theme maps each brand accent to
 Tailwind and Storefront UI colors. Brand themes also define semantic surface, ink, border and strong-accent tokens so
-the header and supporting UI do not overuse the primary color. Keep page structure in `StoreLayout.vue` and
+the header and supporting UI do not overuse the primary color. Keep page structure in `App.vue` and
 site-specific visual values in the brand theme.
 
 ## Pages

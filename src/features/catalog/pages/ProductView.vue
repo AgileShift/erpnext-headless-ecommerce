@@ -86,7 +86,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProductStore } from '@/features/catalog/stores/productStore'
 import { SfButton, SfIconPackage, SfIconSafetyCheck, SfIconShoppingCart } from '@storefront-ui/vue'
-import BackToListing from '@/features/catalog/components/BackToListing.vue'
+import BackToListing from '@/features/catalog/components/detail/BackToListing.vue'
 import ProductAttributeChip from '@/features/catalog/components/ProductAttributeChip.vue'
 import {
   getAttributeGroups,

@@ -67,7 +67,7 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useScrollLock } from '@vueuse/core'
 import { SfDrawer, useTrapFocus } from '@storefront-ui/vue'
-import CatalogFilterContent from '@/features/catalog/components/CatalogFilterContent.vue'
+import CatalogFilterContent from './CatalogFilterContent.vue'
 import type { ItemAttributeOption } from '@/features/catalog/types/ItemAttribute'
 import type { CatalogFilterSection } from '@/sites/types'
 

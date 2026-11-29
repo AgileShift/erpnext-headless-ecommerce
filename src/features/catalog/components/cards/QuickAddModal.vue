@@ -97,7 +97,7 @@ import {
 } from '@/features/catalog/utils/variantSelection'
 import { formatVariantAttributeLabel } from '@/features/catalog/utils/attributeFormatting'
 import ProductImage from '@/shared/components/ProductImage.vue'
-import ProductAttributeChip from './ProductAttributeChip.vue'
+import ProductAttributeChip from '../ProductAttributeChip.vue'
 
 const props = defineProps<{
   modelValue: boolean

@@ -13,7 +13,7 @@ vi.hoisted(() => {
     }),
   })
 })
-import QuickAddModal from '../components/QuickAddModal.vue'
+import QuickAddModal from '../components/cards/QuickAddModal.vue'
 import { useProductStore } from '../stores/productStore'
 import { useSelectionStore } from '@/features/cart/stores/selectionStore'
 import type { Product } from '../types/Product'

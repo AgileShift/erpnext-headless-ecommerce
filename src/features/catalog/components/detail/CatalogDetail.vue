@@ -93,8 +93,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { SfButton, SfIconShare } from '@storefront-ui/vue'
 import ContactButton from '@/shared/components/ContactButton.vue'
-import ProductBreadcrumb from '../ProductBreadcrumb.vue'
-import CatalogGallery from '../CatalogGallery.vue'
+import ProductBreadcrumb from './ProductBreadcrumb.vue'
+import CatalogGallery from './CatalogGallery.vue'
 
 const props = defineProps<{
   itemCode: string

@@ -112,7 +112,7 @@ import {
   formatNio,
   formatUsd,
 } from '@/features/catalog/utils/productPriceFormatting'
-import BackToListing from '@/features/catalog/components/BackToListing.vue'
+import BackToListing from '@/features/catalog/components/detail/BackToListing.vue'
 import ProductImage from '@/shared/components/ProductImage.vue'
 import { resolveProductImageUrl } from '@/shared/utils/productImages'
 import ProductAttributeChip from '@/features/catalog/components/ProductAttributeChip.vue'
