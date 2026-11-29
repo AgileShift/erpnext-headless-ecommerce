@@ -158,6 +158,9 @@ Use ERPNext terms such as Item, Item Group, and Product Bundle at the integratio
 use Product for a product listing or detail, SKU for the sellable choice, Category for navigation, and Bundle
 for a combo. Name components shared by products and bundles with the `Catalog` prefix.
 
+Product and bundle prices share the USD-to-NIO conversion and currency formatting in
+`productPriceFormatting.ts`. Product and bundle images share `resolveProductImageUrl` for ERP-relative paths.
+
 ```mermaid
 flowchart LR
     P["ProductCard"] --> C["CatalogCard"]

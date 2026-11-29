@@ -18,7 +18,7 @@ import { SfButton } from '@storefront-ui/vue'
 import siteConfig from '@/config'
 import { useSelectionStore } from '@/features/cart/stores/selectionStore'
 import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
-import { formatNio, formatUsd } from '@/features/catalog/utils/productPriceFormatting'
+import { formatCatalogAmounts } from '@/features/catalog/utils/productPriceFormatting'
 import { resolveProductImageUrl } from '@/shared/utils/productImages'
 
 const props = defineProps<{ bundle: ProductBundle; size?: 'sm' }>()
@@ -46,7 +46,7 @@ const add = () => {
   const amount = rate.value
   if (!canAdd.value || typeof amount !== 'number') return
   const bundle = props.bundle
-  const localAmount = amount * siteConfig.catalog.exchangeRate
+  const amounts = formatCatalogAmounts(amount)
   selection.addItem(
     {
       item_code: bundle.item_code,
@@ -60,9 +60,9 @@ const add = () => {
       })),
       price: {
         price_list_rate: amount,
-        formatted_price: formatUsd(amount),
-        local_price_list_rate: localAmount,
-        local_formatted_price: formatNio(localAmount),
+        formatted_price: amounts.usd,
+        local_price_list_rate: amounts.localAmount,
+        local_formatted_price: amounts.local,
       },
     },
     bundle.actual_qty,

@@ -50,7 +50,7 @@ import { computed } from 'vue'
 import { SfButton } from '@storefront-ui/vue'
 import siteConfig from '@/config'
 import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
-import { formatNio, formatUsd } from '@/features/catalog/utils/productPriceFormatting'
+import { formatCatalogAmounts } from '@/features/catalog/utils/productPriceFormatting'
 import CatalogCard from './CatalogCard.vue'
 import ContactButton from '@/shared/components/ContactButton.vue'
 import { resolveProductImageUrl } from '@/shared/utils/productImages'
@@ -65,7 +65,7 @@ const destination = computed(() => ({
 const price = computed(() => {
   const rate = props.bundle.price.price_list_rate
   if (props.bundle.variant_of || typeof rate !== 'number') return null
-  return { local: formatNio(rate * siteConfig.catalog.exchangeRate), usd: formatUsd(rate) }
+  return formatCatalogAmounts(rate)
 })
 const whatsappMessage = computed(() =>
   [

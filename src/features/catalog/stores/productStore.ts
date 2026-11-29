@@ -8,26 +8,12 @@ import type {
 import siteConfig from '@/config'
 import type { CatalogSort } from '@/sites/types'
 import { sortSizeValues } from '@/features/catalog/utils/sizeOrdering'
+import { formatCatalogAmounts } from '@/features/catalog/utils/productPriceFormatting'
 import { callFrappeMethod } from '@/shared/api/frappe'
+import { resolveProductImageUrl } from '@/shared/utils/productImages'
 
 const BASE_URL = siteConfig.apiBaseUrl
 const SIZE_ATTRIBUTE_NAMES = new Set(['Talla', 'Size', 'Talla - Largo'])
-const EXCHANGE_RATE = siteConfig.catalog.exchangeRate
-
-const formatUsd = (amount: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
-  }).format(amount)
-
-const formatNio = (amount: number) =>
-  new Intl.NumberFormat('es-NI', {
-    style: 'currency',
-    currency: 'NIO',
-    maximumFractionDigits: 0,
-  }).format(amount)
 
 const toText = (value: unknown, fallback = ''): string =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback
@@ -49,7 +35,7 @@ const formatImage = (image: unknown, itemName: unknown) => {
     return 'https://dummyimage.com/300x400/000/fff&text=' + encodeURIComponent(toText(itemName))
   }
 
-  return imagePath.startsWith('/') ? BASE_URL + imagePath : imagePath
+  return resolveProductImageUrl(imagePath, BASE_URL)
 }
 
 const formatImages = (images: unknown): string[] => {
@@ -59,7 +45,7 @@ const formatImages = (images: unknown): string[] => {
       typeof entry === 'object' && entry !== null
         ? toText((entry as Record<string, unknown>).url)
         : ''
-    return url.startsWith('/files/') ? [BASE_URL + url] : []
+    return url.startsWith('/files/') ? [resolveProductImageUrl(url, BASE_URL)] : []
   })
 }
 
@@ -68,6 +54,7 @@ const formatProductPrice = (price: unknown, fallbackRate?: number): ProductPrice
   const priceListRate = (priceRecord.price_list_rate as number | undefined) ?? fallbackRate ?? 0
   const hasPrice =
     typeof priceRecord.price_list_rate === 'number' || typeof fallbackRate === 'number'
+  const amounts = formatCatalogAmounts(priceListRate)
   const discountPercent = (priceRecord.discount_percent as number | undefined) ?? null
 
   return {
@@ -75,12 +62,10 @@ const formatProductPrice = (price: unknown, fallbackRate?: number): ProductPrice
     price_list_rate: priceListRate,
     currency: toText(priceRecord.currency, 'USD'),
     currency_symbol: toText(priceRecord.currency_symbol, '$'),
-    formatted_price: hasPrice ? formatUsd(priceListRate) : 'No price available',
+    formatted_price: hasPrice ? amounts.usd : 'No price available',
     formatted_price_sales_uom: priceRecord.formatted_price_sales_uom as string | undefined,
-    local_price_list_rate: priceListRate * EXCHANGE_RATE,
-    local_formatted_price: hasPrice
-      ? formatNio(priceListRate * EXCHANGE_RATE)
-      : 'No price available',
+    local_price_list_rate: amounts.localAmount,
+    local_formatted_price: hasPrice ? amounts.local : 'No price available',
     formatted_mrp: (priceRecord.formatted_mrp as string | null) ?? null,
     discount_percent: discountPercent,
     formatted_discount_percent: discountPercent ? `${Math.round(discountPercent)}%` : null,
@@ -105,18 +90,15 @@ const formatPriceSummary = (
     (priceCandidates.length > 0 ? Math.max(...priceCandidates) : minPrice)
   const summaryType = toText(summaryRecord.type, minPrice === maxPrice ? 'single' : 'range')
 
+  const min = formatCatalogAmounts(minPrice)
+  const max = minPrice === maxPrice ? min : formatCatalogAmounts(maxPrice)
+
   return {
     type: summaryType,
     min_price: minPrice,
     max_price: maxPrice,
-    formatted_price:
-      minPrice === maxPrice
-        ? formatUsd(minPrice)
-        : `${formatUsd(minPrice)} - ${formatUsd(maxPrice)}`,
-    local_formatted_price:
-      minPrice === maxPrice
-        ? formatNio(minPrice * EXCHANGE_RATE)
-        : `${formatNio(minPrice * EXCHANGE_RATE)} - ${formatNio(maxPrice * EXCHANGE_RATE)}`,
+    formatted_price: minPrice === maxPrice ? min.usd : `${min.usd} - ${max.usd}`,
+    local_formatted_price: minPrice === maxPrice ? min.local : `${min.local} - ${max.local}`,
   }
 }
 

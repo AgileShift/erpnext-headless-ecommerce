@@ -109,8 +109,7 @@ import siteConfig from '@/config'
 import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
 import {
   formatCatalogPrice,
-  formatNio,
-  formatUsd,
+  formatCatalogAmounts,
 } from '@/features/catalog/utils/productPriceFormatting'
 import BackToListing from '@/features/catalog/components/detail/BackToListing.vue'
 import ProductImage from '@/shared/components/ProductImage.vue'
@@ -129,9 +128,7 @@ const failed = ref(false)
 const retryCount = ref(0)
 const price = computed(() => {
   const rate = bundle.value?.price.price_list_rate
-  return typeof rate === 'number'
-    ? { local: formatNio(rate * siteConfig.catalog.exchangeRate), usd: formatUsd(rate) }
-    : null
+  return typeof rate === 'number' ? formatCatalogAmounts(rate) : null
 })
 
 const optionHeading = computed(() => {

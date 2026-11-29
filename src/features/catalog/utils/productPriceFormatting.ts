@@ -14,9 +14,13 @@ const nio = new Intl.NumberFormat('es-NI', {
 })
 
 export const formatUsd = (amount: number) => usd.format(amount)
-export const formatNio = (amount: number) => nio.format(amount)
+export const formatCatalogAmounts = (rate: number) => {
+  const localAmount = rate * siteConfig.catalog.exchangeRate
+  return { localAmount, local: nio.format(localAmount), usd: usd.format(rate) }
+}
 
-export const formatCatalogPrice = (rate?: number) =>
-  typeof rate === 'number'
-    ? `${formatNio(rate * siteConfig.catalog.exchangeRate)} | ${formatUsd(rate)}`
-    : null
+export const formatCatalogPrice = (rate?: number) => {
+  if (typeof rate !== 'number') return null
+  const { local, usd } = formatCatalogAmounts(rate)
+  return `${local} | ${usd}`
+}
