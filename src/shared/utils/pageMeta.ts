@@ -8,7 +8,8 @@ type PageMeta = {
   noIndex?: boolean
 }
 
-export const DEFAULT_META_DESCRIPTION = 'Catálogo en línea con precios y disponibilidad en tiempo real. Consultas y compras por canales autorizados.'
+export const DEFAULT_META_DESCRIPTION =
+  'Catálogo en línea con precios y disponibilidad en tiempo real. Consultas y compras por canales autorizados.'
 
 export const getProductMetaDescription = (itemName: string, price?: string) =>
   `${itemName} ${price ? `(${price}). ` : ''}Precios y disponibilidad en tiempo real. Consultas y compras por canales autorizados.`
@@ -120,7 +121,9 @@ export const setPageMeta = ({
   imagePath,
   noIndex = false,
 }: PageMeta) => {
-  const fullTitle = title.includes(siteConfig.siteName) ? title : `${title} - ${siteConfig.siteName}`
+  const fullTitle = title.includes(siteConfig.siteName)
+    ? title
+    : `${title} - ${siteConfig.siteName}`
   const canonicalUrl = getAbsoluteUrl(canonicalPath)
   const imageUrl = imagePath ? getAbsoluteUrl(imagePath) : getAbsoluteUrl(`/${siteConfig.siteLogo}`)
 

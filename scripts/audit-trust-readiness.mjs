@@ -80,7 +80,10 @@ const checkPublicFiles = async () => {
 
 const checkAzureConfig = async () => {
   const staticWebApp = JSON.parse(await readText('staticwebapp.config.json'))
-  addCheck('staticwebapp uses SPA fallback only', staticWebApp.navigationFallback?.rewrite === '/index.html')
+  addCheck(
+    'staticwebapp uses SPA fallback only',
+    staticWebApp.navigationFallback?.rewrite === '/index.html',
+  )
 
   for (const header of requiredHeaders) {
     addCheck(`staticwebapp header ${header}`, Boolean(staticWebApp.globalHeaders?.[header]))
@@ -107,10 +110,18 @@ const checkRuntimeTrustCode = async () => {
   const indexHtml = await readText('index.html')
   addCheck(
     'Static HTML exposes explicit Open Graph image',
-    includesAll(indexHtml, ['property="og:image"', 'social-preview.svg', 'og:image:width', 'og:image:height']),
+    includesAll(indexHtml, [
+      'property="og:image"',
+      'social-preview.svg',
+      'og:image:width',
+      'og:image:height',
+    ]),
   )
 
-  addCheck('No local legal document fallback file', !(await fileExists(join(rootDir, 'src/content/legalDocuments.ts'))))
+  addCheck(
+    'No local legal document fallback file',
+    !(await fileExists(join(rootDir, 'src/content/legalDocuments.ts'))),
+  )
 
   const main = await readText('src/main.ts')
   addCheck(
@@ -164,13 +175,23 @@ const checkRuntimeTrustCode = async () => {
   const pageMeta = await readText('src/shared/utils/pageMeta.ts')
   addCheck(
     'Runtime meta includes trust JSON-LD',
-    includesAll(pageMeta, ['application/ld+json', 'data-trust-jsonld', 'https://schema.org', "'@type': 'Store'", "'@type': 'ContactPoint'"]),
+    includesAll(pageMeta, [
+      'application/ld+json',
+      'data-trust-jsonld',
+      'https://schema.org',
+      "'@type': 'Store'",
+      "'@type': 'ContactPoint'",
+    ]),
   )
 
   const footer = await readText('src/shared/components/TheFooter.vue')
   addCheck(
     'Footer renders configured legal/trust routes',
-    includesAll(footer, ['getEnabledLegalDocumentRoutes', 'v-for="documentRoute in legalLinks"', 'to="/contact"']),
+    includesAll(footer, [
+      'getEnabledLegalDocumentRoutes',
+      'v-for="documentRoute in legalLinks"',
+      'to="/contact"',
+    ]),
   )
 
   const navbar = await readText('src/shared/components/TheNavbar.vue')
@@ -199,8 +220,18 @@ const checkRuntimeTrustCode = async () => {
   const contactLinks = await readText('src/shared/utils/contactLinks.ts')
   addCheck(
     'Contact page renders site config contact data',
-    includesAll(contactView, ['contactLinks', 'socialLinks', 'siteConfig.contact.whatsApp', 'siteConfig.contact.businessHours']) &&
-      includesAll(contactLinks, ['siteConfig.contact.email', 'siteConfig.contact.whatsApp', 'siteConfig.contact.googleMaps', 'siteConfig.contact.socialLinks']),
+    includesAll(contactView, [
+      'contactLinks',
+      'socialLinks',
+      'siteConfig.contact.whatsApp',
+      'siteConfig.contact.businessHours',
+    ]) &&
+      includesAll(contactLinks, [
+        'siteConfig.contact.email',
+        'siteConfig.contact.whatsApp',
+        'siteConfig.contact.googleMaps',
+        'siteConfig.contact.socialLinks',
+      ]),
   )
 
   const selectionView = await readText('src/features/cart/pages/CartView.vue')
@@ -231,8 +262,14 @@ const checkPackageScripts = async () => {
     'package has no static legal fallback generator file',
     !(await fileExists(join(rootDir, 'scripts/generate-static-legal-pages.mjs'))),
   )
-  addCheck('package has audit:trust script', pkg.scripts?.['audit:trust'] === 'node scripts/audit-trust-readiness.mjs')
-  addCheck('package has audit:trust:live script', pkg.scripts?.['audit:trust:live'] === 'node scripts/audit-live-trust.mjs')
+  addCheck(
+    'package has audit:trust script',
+    pkg.scripts?.['audit:trust'] === 'node scripts/audit-trust-readiness.mjs',
+  )
+  addCheck(
+    'package has audit:trust:live script',
+    pkg.scripts?.['audit:trust:live'] === 'node scripts/audit-live-trust.mjs',
+  )
   addCheck('dompurify dependency is installed', Boolean(pkg.dependencies?.dompurify))
 }
 

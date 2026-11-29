@@ -10,7 +10,7 @@ available. Those fields are pending for all rows. EC-001 has partial source evid
 [local inventory](implementation.md). No implementation tickets are complete.
 
 | ID     | Priority / status | Scope and dependencies                                                                                                                                                      | Acceptance evidence                                                                                                                                                                         |
-|--------|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | EC-001 | P0 / In progress  | Inventory code, site versions/apps and staging. Coordinate INF-001.                                                                                                         | Exact source and site matrix, approved staging path, private routing and runtime readiness. Local findings are recorded in the inventory.                                                   |
 | EC-002 | P0 / Ready        | Resolve launch inputs with each owner as gates approach. See [decisions](decisions.md).                                                                                     | Signed-off or explicitly deferred values for company/warehouse, catalog, price, currency, customer, payment, fulfillment and stock.                                                         |
 | EC-003 | P0 / Ready        | Confirm UI metadata process and catalog licensing with code owners.                                                                                                         | Recorded rights/reimplementation decision, approved UI staging path and review of generated diff and constraint gaps.                                                                       |
@@ -20,12 +20,12 @@ available. Those fields are pending for all rows. EC-001 has partial source evid
 | EC-020 | P0 / Planned      | Resolve Contact/Customer lifecycle and ownership. EC-002 buyer policy, EC-001 staging.                                                                                      | UI model review and case matrix for duplicate email, multiple links, shared Customer, merge, rename, deletion and reassignment.                                                             |
 | EC-021 | P0 / Planned      | Create approved module/navigation/settings/fields via UI. EC-003, EC-020 and relevant EC-002 decisions.                                                                     | Authorized staging UI and generated diff match reviewed design, least-privilege access and rollback documented.                                                                             |
 | EC-022 | P0 / Planned      | Buyer binding and authorization. EC-010, EC-012, EC-020, EC-021.                                                                                                            | Bootstrap replay resolves one identity, no buyer User or invite, mismatched identity/Customer cannot gain access.                                                                           |
-| EC-030 | P0 / In progress  | Migrate published catalog from legacy behavior. EC-002 pricing, EC-003, EC-021 where settings required.                                                         | Synthetic regression fixtures preserve approved variants, filters, sizes, colors and pagination. Only items with available stock in the configured warehouse appear.                        |
+| EC-030 | P0 / In progress  | Migrate published catalog from legacy behavior. EC-002 pricing, EC-003, EC-021 where settings required.                                                                     | Synthetic regression fixtures preserve approved variants, filters, sizes, colors and pagination. Only items with available stock in the configured warehouse appear.                        |
 | EC-031 | P0 / Ready        | Public catalog, media and content API. [Fixture slice](implementation.md) can start independently. Integration needs EC-012, EC-030 and approved content/media sources.     | Approved contract and browser trace cover listing, detail, categories, attributes, media, legal content and safe errors. No origin exposure.                                                |
 | EC-032 | P0 / Planned      | Brand configuration, CSP and store routing. EC-031 and public origin decision.                                                                                              | Both brands verified, Clothing Center browser has only approved destinations and ForTech endpoints/config are preserved.                                                                    |
 | EC-040 | P0 / Planned      | Buyer addresses and native quote. EC-002 quote decisions, EC-021, EC-022, EC-030.                                                                                           | Reject foreign address and manipulated price/currency/discount/tax/shipping. Verify native totals and Item Price side effects, version and expiry.                                          |
 | EC-041 | P0 / Planned      | Atomic full-order confirmation. EC-040, EC-042 and EC-021 durable uniqueness.                                                                                               | Same and different keys, concurrent confirmation, changed totals, lost response after expiry and rollback all meet the [contract](contracts.md).                                            |
-| EC-042 | P0 / Planned | Stock validation for normal sales without temporary holds. Coordinate with EC-040 and EC-041. | Competing purchases cannot oversell the last unit. Expired quotes leave no temporary hold; confirmed orders and cancellations follow native ERP behavior. |
+| EC-042 | P0 / Planned      | Stock validation for normal sales without temporary holds. Coordinate with EC-040 and EC-041.                                                                               | Competing purchases cannot oversell the last unit. Expired quotes leave no temporary hold; confirmed orders and cancellations follow native ERP behavior.                                   |
 | EC-043 | P0 / Planned      | Vue checkout states. EC-011, EC-032, EC-040, EC-041.                                                                                                                        | Buyer can quote and confirm, accept changed totals explicitly, retry safely, and recover from network/ERP outages.                                                                          |
 | EC-050 | P0 / Planned      | Approved payment initiation. EC-002 payment/finance decision, EC-041.                                                                                                       | Owned order only. Payment Request and collection remain distinct. Pending, partial, approved, failed and retry states verified as applicable.                                               |
 | EC-051 | P1 / Waiting      | Online gateway verification and recovery. Depends on provider selection, sandbox and EC-050.                                                                                | Reject invalid callbacks and mismatched amount/currency/order; duplicate events/captures create no duplicate entries; reconcile timeouts, partials and refunds per approved rules.          |
@@ -39,18 +39,18 @@ available. Those fields are pending for all rows. EC-001 has partial source evid
 
 - [x] Migrate product listing, detail, categories and attributes to the `grupo_real_tools.ecommerce` Python package.
 - [x] Resolve the same configured warehouse in listing and detail via the default company's
-  `Company.default_warehouse`.
+      `Company.default_warehouse`.
 - [x] Route local Clothing Center development through the four new endpoints. Type-check and synthetic catalog checks
-  passed. A browser check confirmed the Faldas listing and a product detail with price and sizes.
+      passed. A browser check confirmed the Faldas listing and a product detail with price and sizes.
 - [x] Confirm that items and variants without available stock should be hidden. Both current queries filter for
-  positive available stock.
+      positive available stock.
 - [x] Confirm automatic publication based on available stock in the configured warehouse.
 - [x] Confirm the catalog uses the price list configured in ERPNext Selling Settings. The current code reads
-  `Selling Settings.selling_price_list`.
+      `Selling Settings.selling_price_list`.
 - [x] Confirm display in USD and NIO using the official exchange rate. The storefront already uses the 2026 rate
-  of 36.6243 NIO per USD.
+      of 36.6243 NIO per USD.
 - [x] The owner confirmed local verification that listing and detail exclude items with stock only in another
-  warehouse or with no available stock.
+      warehouse or with no available stock.
 
 Both frontend profiles now use Frappe API v2 and the resource methods from `grupo_real_tools.ecommerce.api`.
 Availability of these methods on the configured production origins remains unverified.
@@ -60,20 +60,20 @@ See [the migration notes](architecture.md#legacy-catalog-migration).
 ## EC-031 pending details
 
 - [x] Add public local JPG, JPEG and PNG Item attachments to the development detail API, separated by requested
-  Item and available variant. This does not implement the public media boundary or gallery.
+      Item and available variant. This does not implement the public media boundary or gallery.
 - [ ] Verify the development gallery end to end with controlled Item attachments and desktop/mobile browsers. The
-  public media boundary, approved mappings and production routing remain part of EC-031 and EC-032.
+      public media boundary, approved mappings and production routing remain part of EC-031 and EC-032.
 - [ ] Later: benchmark representative product photos in WebP, AVIF and JPEG XL at card and detail sizes. Compare
-  file size, mobile rendering time, color and texture. Use the results to choose derived images for the media
-  pipeline and responsive sources and fallbacks in Vue.
+      file size, mobile rendering time, color and texture. Use the results to choose derived images for the media
+      pipeline and responsive sources and fallbacks in Vue.
 
 ## Storefront pages
 
 - [x] Catalog and product detail already support browsing and selecting a variant.
 - [x] Clothing Center uses a cart at `/cart`. Existing saved selections and `/selection` links carry over.
-  The cart shows quantities and a subtotal in NIO and USD, with WhatsApp for inquiries.
+      The cart shows quantities and a subtotal in NIO and USD, with WhatsApp for inquiries.
 - [ ] Sign-in by email code in EC-011.
-  A development preview covers email entry, code verification, and returning to the cart. Supabase integration is pending.
+      A development preview covers email entry, code verification, and returning to the cart. Supabase integration is pending.
 - [ ] Checkout with delivery or pickup, an ERP quote and confirmation in EC-043.
 - [ ] Order history and detail in EC-052.
 - [ ] Persistent favorites by buyer account, deferred until after the initial launch.
@@ -90,7 +90,7 @@ Effective days for one experienced implementer assisted by an agent, with owner 
 available staging. Planning estimate only. External waits, server migration and mail platform migration are excluded.
 
 | Slice                                     | Effective days |
-|-------------------------------------------|----------------|
+| ----------------------------------------- | -------------- |
 | Preparation                               | 0.5–1          |
 | Auth and backend                          | 1–2            |
 | Module and buyer association              | 1–2            |

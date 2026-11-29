@@ -16,10 +16,7 @@ export const callFrappeMethod = async <T>(
   options: FrappeMethodOptions = {},
 ): Promise<T> => {
   const baseUrl = options.baseUrl || siteConfig.apiBaseUrl
-  const url = new URL(
-    `/api/v2/method/${method}`,
-    `${baseUrl.replace(/\/+$/, '')}/`,
-  )
+  const url = new URL(`/api/v2/method/${method}`, `${baseUrl.replace(/\/+$/, '')}/`)
 
   Object.entries(parameters).forEach(([name, value]) => {
     if (value !== undefined && value !== null && value !== '') {

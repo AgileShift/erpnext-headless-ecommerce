@@ -3,7 +3,7 @@
     class="flex h-full max-w-[300px] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-lg"
   >
     <div class="relative aspect-square overflow-hidden">
-      <SaleBadge v-if="product.price.discount_percent" class="absolute left-2 top-2" />
+      <SaleBadge v-if="product.price.discount_percent" class="absolute top-2 left-2" />
       <SfLink tag="router-link" :to="productUrl" class="block h-full">
         <ProductImage
           :src="product.image"
@@ -24,49 +24,49 @@
         tag="router-link"
         :to="productUrl"
         variant="secondary"
-        class="text-sm font-semibold leading-snug no-underline md:text-base"
+        class="text-sm leading-snug font-semibold no-underline md:text-base"
         >{{ product.item_name }}</SfLink
       >
       <SfLink
         tag="router-link"
         :to="{ name: 'Category', params: { category: product.item_group } }"
         variant="secondary"
-        class="pb-1 pt-1 text-xs leading-4 text-neutral-500 no-underline"
+        class="pt-1 pb-1 text-xs leading-4 text-neutral-500 no-underline"
       >
         {{ product.item_group }}
       </SfLink>
 
       <div class="mt-2">
-        <span class="block text-sm font-bold leading-tight md:text-base">
+        <span class="block text-sm leading-tight font-bold md:text-base">
           <span>{{ product.price_summary.local_formatted_price }}</span>
           <span class="font-thin"> | </span>
           <span>{{ product.price_summary.formatted_price }}</span>
         </span>
 
         <span v-if="product.price.discount_percent" class="block font-bold">
-          <s class="text-sm md:text-base text-neutral-400">{{ product.price.formatted_mrp }}</s>
-          <span class="pl-1 text-sm md:text-base text-(--site-sale-text)">{{ product.price.formatted_discount_percent }} OFF</span>
+          <s class="text-sm text-neutral-400 md:text-base">{{ product.price.formatted_mrp }}</s>
+          <span class="pl-1 text-sm text-(--site-sale-text) md:text-base"
+            >{{ product.price.formatted_discount_percent }} OFF</span
+          >
         </span>
       </div>
 
-      <div v-if="cardColor || visibleAttributes.length" class="mt-auto space-y-0.5 pt-3 text-xs leading-5 text-neutral-700">
-        <div v-if="cardColor"><span class="font-medium text-neutral-500">Color:</span> {{ formatVariantAttributeLabel(product.variants, 'Color', cardColor) }}</div>
-        <div
-          v-for="attribute in visibleAttributes"
-          :key="attribute.name"
-          class="min-w-0"
-        >
+      <div
+        v-if="cardColor || visibleAttributes.length"
+        class="mt-auto space-y-0.5 pt-3 text-xs leading-5 text-neutral-700"
+      >
+        <div v-if="cardColor">
+          <span class="font-medium text-neutral-500">Color:</span>
+          {{ formatVariantAttributeLabel(product.variants, 'Color', cardColor) }}
+        </div>
+        <div v-for="attribute in visibleAttributes" :key="attribute.name" class="min-w-0">
           <span class="font-medium text-neutral-500">{{ attribute.name }}:</span>
           {{ attribute.values.join(' · ') }}
         </div>
       </div>
 
       <div class="space-y-2 pt-3" :class="{ 'mt-auto': !cardColor && !visibleAttributes.length }">
-        <SfButton
-          size="sm"
-          class="w-full justify-center site-primary-label"
-          @click="added = false; showQuickAdd = true"
-        >
+        <SfButton size="sm" class="site-primary-label w-full justify-center" @click="openQuickAdd">
           Agregar al carrito
         </SfButton>
         <ContactButton
@@ -79,9 +79,17 @@
           :message="whatsappMessage"
         />
       </div>
-      <p v-if="added" role="status" class="mt-2 text-center text-xs text-neutral-700">Agregado al carrito</p>
+      <p v-if="added" role="status" class="mt-2 text-center text-xs text-neutral-700">
+        Agregado al carrito
+      </p>
     </div>
-    <QuickAddModal v-model="showQuickAdd" :card="product" :color="cardColor" :product-url="productUrl" @added="added = true" />
+    <QuickAddModal
+      v-model="showQuickAdd"
+      :card="product"
+      :color="cardColor"
+      :product-url="productUrl"
+      @added="added = true"
+    />
   </div>
 </template>
 
@@ -111,18 +119,25 @@ const attributes = computed(() =>
   Object.entries(props.product.available_attributes)
     .filter(
       ([name, values]) =>
-        values.length > 0 && visibleAttributeNames.includes(name) &&
+        values.length > 0 &&
+        visibleAttributeNames.includes(name) &&
         !(name === 'Color' && values.length === 1),
     )
     .map(([name, values]) => ({
       name,
-      values: values.map((value) => formatVariantAttributeLabel(props.product.variants, name, value)),
+      values: values.map((value) =>
+        formatVariantAttributeLabel(props.product.variants, name, value),
+      ),
     })),
 )
 
 const visibleAttributes = computed(() => attributes.value)
 const showQuickAdd = ref(false)
 const added = ref(false)
+const openQuickAdd = () => {
+  added.value = false
+  showQuickAdd.value = true
+}
 
 const cardColor = computed(() => {
   const colorAttribute = Object.entries(props.product.available_attributes).find(
@@ -134,11 +149,12 @@ const cardColor = computed(() => {
 
 const productUrl = computed(() => {
   const params = { id: props.product.item_code }
-  const destination = route.name === 'Sale'
-    ? { name: 'SaleProduct', params }
-    : route.name === 'Category' && typeof route.params.category === 'string'
-      ? { name: 'CategoryProduct', params: { ...params, category: route.params.category } }
-      : { name: 'Product', params }
+  const destination =
+    route.name === 'Sale'
+      ? { name: 'SaleProduct', params }
+      : route.name === 'Category' && typeof route.params.category === 'string'
+        ? { name: 'CategoryProduct', params: { ...params, category: route.params.category } }
+        : { name: 'Product', params }
 
   return {
     path: router.resolve(destination).path,

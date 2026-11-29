@@ -28,7 +28,11 @@ describe('Frappe API v2 client', () => {
   it('rejects HTTP errors and responses without the v2 data property', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce({ ok: false, status: 503 } as Response)
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ message: [] }) } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ message: [] }),
+      } as Response)
 
     await expect(
       callFrappeMethod('example.api.get_values', {}, { baseUrl: 'https://erp.example.com' }),

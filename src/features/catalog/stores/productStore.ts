@@ -32,8 +32,7 @@ const formatNio = (amount: number) =>
 const toText = (value: unknown, fallback = ''): string =>
   typeof value === 'string' && value.trim().length > 0 ? value.trim() : fallback
 
-const isSizeAttribute = (attributeName: string) =>
-  SIZE_ATTRIBUTE_NAMES.has(attributeName)
+const isSizeAttribute = (attributeName: string) => SIZE_ATTRIBUTE_NAMES.has(attributeName)
 
 const sortAttributeValues = (attributeName: string, values: string[]) => {
   if (!isSizeAttribute(attributeName)) {
@@ -56,7 +55,10 @@ const formatImage = (image: unknown, itemName: unknown) => {
 const formatImages = (images: unknown): string[] => {
   if (!Array.isArray(images)) return []
   return images.flatMap((entry) => {
-    const url = typeof entry === 'object' && entry !== null ? toText((entry as Record<string, unknown>).url) : ''
+    const url =
+      typeof entry === 'object' && entry !== null
+        ? toText((entry as Record<string, unknown>).url)
+        : ''
     return url.startsWith('/files/') ? [BASE_URL + url] : []
   })
 }
@@ -188,11 +190,12 @@ const getVariantColor = (variant: ProductVariant) => variant.attributes.Color ||
 
 const getProductSingleColor = (product: Product): string | null => {
   const colorAttribute = Object.entries(product.available_attributes).find(
-    ([attributeName, values]) =>
-      attributeName === 'Color' && values.length === 1,
+    ([attributeName, values]) => attributeName === 'Color' && values.length === 1,
   )
 
-  return colorAttribute?.[1][0] || (product.variants[0] ? getVariantColor(product.variants[0]) : null)
+  return (
+    colorAttribute?.[1][0] || (product.variants[0] ? getVariantColor(product.variants[0]) : null)
+  )
 }
 
 const getCatalogMergeKey = (product: Product) => {
@@ -287,7 +290,6 @@ const normalizeFilterValues = (value: CatalogFilterValue) => {
 
   return value ? [value] : []
 }
-
 
 export const useProductStore = defineStore('product', {
   state: () => ({

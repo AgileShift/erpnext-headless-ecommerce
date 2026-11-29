@@ -130,7 +130,10 @@ const checkHomeHeaders = async () => {
   const csp = response.headers.get('content-security-policy') || ''
   addCheck('live CSP contains frame-ancestors none', csp.includes("frame-ancestors 'none'"))
   addCheck('live X-Frame-Options is DENY', response.headers.get('x-frame-options') === 'DENY')
-  addCheck('live X-Content-Type-Options is nosniff', response.headers.get('x-content-type-options') === 'nosniff')
+  addCheck(
+    'live X-Content-Type-Options is nosniff',
+    response.headers.get('x-content-type-options') === 'nosniff',
+  )
 }
 
 const checkPublicFiles = async () => {
@@ -151,7 +154,10 @@ const checkPublicFiles = async () => {
     sitemap.response?.status === 200,
     sitemap.response ? `${sitemap.response.status}` : sitemap.error,
   )
-  addCheck('live clothing sitemap links legal pages', legalRoutes.every((route) => sitemap.text.includes(`/${route}`)))
+  addCheck(
+    'live clothing sitemap links legal pages',
+    legalRoutes.every((route) => sitemap.text.includes(`/${route}`)),
+  )
   addCheck('live clothing sitemap links contact page', sitemap.text.includes(`/${contactRoute}`))
 
   const security = await fetchText('/.well-known/security.txt')

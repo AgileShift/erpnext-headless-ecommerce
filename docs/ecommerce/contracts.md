@@ -7,24 +7,24 @@ ID. Suggested statuses are 400 for malformed input, 401 for missing/invalid auth
 objects, 409 for conflicts or changed quotes, 429 for throttling and 503 for upstream unavailability. Suppress raw
 ERP messages and credentials. Use bounded pagination and default private responses to `Cache-Control: no-store`.
 
-| Access | Method and path | Contract |
-| --- | --- | --- |
-| Public | GET /catalog/products | Validated sale, category, size, color and bounded page parameters. Return published cards and continuation. |
-| Public | GET /catalog/products/{id} | Public product and available variants, with SKU, allowed attributes, price display and media IDs. |
-| Public | GET /catalog/categories | Published category tree. |
-| Public | GET /catalog/attributes | Approved filter attributes and ordered values. |
-| Public | GET /media/{id} | Validated public image mapping and content type. |
-| Public | GET /content/{slug} | Approved, sanitized content with safe links. |
-| Buyer | POST /me/bootstrap | Resolve verified identity and return store profile state. Enforce the approved linking and provisioning rules. |
-| Buyer | GET /me, PATCH /me | Read or edit permitted profile fields. External identity, email verification and Customer mapping remain server controlled. |
-| Buyer | GET /me/addresses, POST /me/addresses, PATCH /me/addresses/{id} | List or edit owned addresses with approved fields. |
-| Buyer | POST /checkout/quote | Validate lines, owned address and allowed choices. Return an authoritative quote. |
-| Buyer | POST /checkout/request-quotation | Submit an assisted purchase request and return one Quotation reference. First pilot: pickup only. |
-| Buyer | POST /checkout/confirm | Confirm the accepted quote and create at most one complete sales order. Not part of the first pilot. |
-| Buyer | GET /me/orders, GET /me/orders/{id} | List or retrieve orders scoped to buyer ownership. |
-| Buyer | GET /me/orders/{id}/documents/{document_id} | Check order ownership, document type and relationship before streaming. |
-| Buyer | POST /me/orders/{id}/payment | Start or resume the approved payment option for the owned order. |
-| Verified provider | POST /webhooks/payments/{provider} | Verify provider evidence, reconcile and process idempotently. |
+| Access            | Method and path                                                 | Contract                                                                                                                    |
+| ----------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Public            | GET /catalog/products                                           | Validated sale, category, size, color and bounded page parameters. Return published cards and continuation.                 |
+| Public            | GET /catalog/products/{id}                                      | Public product and available variants, with SKU, allowed attributes, price display and media IDs.                           |
+| Public            | GET /catalog/categories                                         | Published category tree.                                                                                                    |
+| Public            | GET /catalog/attributes                                         | Approved filter attributes and ordered values.                                                                              |
+| Public            | GET /media/{id}                                                 | Validated public image mapping and content type.                                                                            |
+| Public            | GET /content/{slug}                                             | Approved, sanitized content with safe links.                                                                                |
+| Buyer             | POST /me/bootstrap                                              | Resolve verified identity and return store profile state. Enforce the approved linking and provisioning rules.              |
+| Buyer             | GET /me, PATCH /me                                              | Read or edit permitted profile fields. External identity, email verification and Customer mapping remain server controlled. |
+| Buyer             | GET /me/addresses, POST /me/addresses, PATCH /me/addresses/{id} | List or edit owned addresses with approved fields.                                                                          |
+| Buyer             | POST /checkout/quote                                            | Validate lines, owned address and allowed choices. Return an authoritative quote.                                           |
+| Buyer             | POST /checkout/request-quotation                                | Submit an assisted purchase request and return one Quotation reference. First pilot: pickup only.                           |
+| Buyer             | POST /checkout/confirm                                          | Confirm the accepted quote and create at most one complete sales order. Not part of the first pilot.                        |
+| Buyer             | GET /me/orders, GET /me/orders/{id}                             | List or retrieve orders scoped to buyer ownership.                                                                          |
+| Buyer             | GET /me/orders/{id}/documents/{document_id}                     | Check order ownership, document type and relationship before streaming.                                                     |
+| Buyer             | POST /me/orders/{id}/payment                                    | Start or resume the approved payment option for the owned order.                                                            |
+| Verified provider | POST /webhooks/payments/{provider}                              | Verify provider evidence, reconcile and process idempotently.                                                               |
 
 Use the server-derived buyer context and enforce ownership on each lookup, mutation, download and payment.
 A shared technical user's `doc.owner` or matching Customer alone cannot authorize any buyer operation. Keep paths

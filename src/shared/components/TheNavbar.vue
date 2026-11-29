@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full h-full">
+  <div class="h-full w-full">
     <header ref="referenceRef" class="relative bg-primary-700">
       <div
         class="relative mx-auto grid h-16 w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 md:flex md:h-[4.75rem] md:px-8"
@@ -35,12 +35,12 @@
           v-if="siteConfig.showHeaderTitle"
           class="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block"
         >
-          <span class="whitespace-nowrap text-2xl font-bold tracking-tight text-white lg:text-3xl">
+          <span class="text-2xl font-bold tracking-tight whitespace-nowrap text-white lg:text-3xl">
             {{ siteConfig.siteName.toUpperCase() }}
           </span>
         </div>
 
-        <nav class="flex flex-nowrap items-center justify-self-end gap-1 md:ml-auto">
+        <nav class="flex flex-nowrap items-center gap-1 justify-self-end md:ml-auto">
           <SfButton
             v-if="showAccountPreview"
             tag="router-link"
@@ -56,7 +56,11 @@
           <SfButton
             tag="router-link"
             to="/cart"
-            :aria-label="selection.count ? `Carrito, ${selection.count} ${selection.count === 1 ? 'unidad' : 'unidades'}` : 'Carrito'"
+            :aria-label="
+              selection.count
+                ? `Carrito, ${selection.count} ${selection.count === 1 ? 'unidad' : 'unidades'}`
+                : 'Carrito'
+            "
             title="Carrito"
             class="relative bg-transparent !text-white hover:bg-primary-800 active:bg-primary-900"
             variant="tertiary"
@@ -66,13 +70,12 @@
             <span
               v-if="selection.count"
               aria-hidden="true"
-              class="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-950 px-1 text-xs font-bold text-white"
+              class="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-950 px-1 text-xs font-bold text-white"
             >
               {{ selection.count }}
             </span>
           </SfButton>
         </nav>
-
       </div>
 
       <!-- Desktop dropdown -->
@@ -138,7 +141,9 @@
               @keydown.esc="focusTrigger(index)"
             >
               <div class="mx-auto max-w-7xl px-8 py-4">
-                <div class="mb-3 flex items-center justify-between border-b border-(--site-border) pb-3">
+                <div
+                  class="mb-3 flex items-center justify-between border-b border-(--site-border) pb-3"
+                >
                   <p class="typography-headline-5 font-semibold text-(--site-ink)">
                     {{ activeMenu.name }}
                   </p>
@@ -233,16 +238,16 @@
       </nav>
 
       <!-- Mobile drawer -->
-      <div v-if="isOpen" class="md:hidden fixed inset-0 bg-neutral-500 bg-opacity-50 z-10" />
+      <div v-if="isOpen" class="bg-opacity-50 fixed inset-0 z-10 bg-neutral-500 md:hidden" />
       <SfDrawer
         ref="drawerRef"
         v-model="isOpen"
         placement="left"
-        class="md:hidden right-[165px] max-w-[376px] bg-white overflow-y-auto z-10"
+        class="right-[165px] z-10 max-w-[376px] overflow-y-auto bg-white md:hidden"
       >
         <nav>
           <div
-            class="flex items-center justify-between p-4 border-b border-b-neutral-200 border-b-solid"
+            class="border-b-solid flex items-center justify-between border-b border-b-neutral-200 p-4"
           >
             <div>
               <p class="typography-text-xs font-medium text-(--site-muted)">Categorías</p>
@@ -266,7 +271,7 @@
                 size="lg"
                 tag="button"
                 type="button"
-                class="border-b border-b-neutral-200 border-b-solid"
+                class="border-b-solid border-b border-b-neutral-200"
                 @click="goBack()"
               >
                 <div class="flex items-center">
@@ -280,7 +285,7 @@
                 size="lg"
                 tag="router-link"
                 :to="getCategoryLink(activeMenu)"
-                class="border-b border-b-neutral-200 border-b-solid"
+                class="border-b-solid border-b border-b-neutral-200"
                 @click="close()"
               >
                 <div class="flex items-center">
@@ -327,7 +332,7 @@
                   :class="isCurrentCategory(node) && currentSectionClass"
                   @click="goNext(node.name)"
                 >
-                  <div class="flex justify-between items-center">
+                  <div class="flex items-center justify-between">
                     <div class="flex items-center">
                       <p class="text-left">{{ node.name }}</p>
                     </div>
@@ -381,7 +386,10 @@ onMounted(() => {
   categoryStore.loadCategories()
 })
 
-const getCategoryLink = (category: Category) => ({ name: 'Category', params: { category: category.name } })
+const getCategoryLink = (category: Category) => ({
+  name: 'Category',
+  params: { category: category.name },
+})
 const currentCategory = computed(() => {
   if (route.name === 'Category' || route.name === 'CategoryProduct') return route.params.category
   if (route.name === 'Product' && productStore.currentProduct?.item_code === route.params.id) {
@@ -391,7 +399,9 @@ const currentCategory = computed(() => {
 })
 const hasCategoryChildren = (category: Category) => category.children.length > 0
 const currentCategoryPath = computed(() =>
-  typeof currentCategory.value === 'string' ? categoryStore.categoryPath(currentCategory.value) : [],
+  typeof currentCategory.value === 'string'
+    ? categoryStore.categoryPath(currentCategory.value)
+    : [],
 )
 const isCurrentCategory = (category: Category) => currentCategoryPath.value.includes(category.name)
 const getLeafChildren = (category: Category) =>
@@ -459,5 +469,4 @@ const goNext = (name: string) => {
 const focusTrigger = (index: number) => {
   unrefElement(triggerRefs.value[index]).focus()
 }
-
 </script>

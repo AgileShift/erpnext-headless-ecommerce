@@ -6,13 +6,13 @@ Inspected 2026-11-09. The backend roots below are inside
 `/Users/jeansreal/Development/PyCharmProjects/bench/apps`. The storefront is under
 `/Users/jeansreal/Development/WebStormProjects`. Branch comparisons refer to local tracking refs.
 
-| Checkout | Remote | Branch and exact HEAD | Working tree at intake |
-| --- | --- | --- | --- |
-| erpnext-headless-ecommerce | AgileShift/erpnext-headless-ecommerce (origin) | main, `0fe9420b1f0035dd3a04c73893a8eb53b367bb7b` | Three untracked trust checklist/audit files |
-| grupo_real_tools | AgileShift/grupo_real_tools (origin) | main, `8cd36c01aaa42e85b4d9453fa8830e97327f3bc9` | One commit ahead. Existing app docs, hooks, localization, Payment Settlement and Procurement changes |
-| gr_tools | AgileShift/gr_tools (upstream) | develop, `2bc608b6b1b697752481588d8ff27eb99afb14b7` | Existing staged deletions and unstaged Procurement deletions, hooks and settings fixture changes. Catalog source had no reported edits |
-| frappe | frappe/frappe (upstream) | version-16, `3d1284c5fdb52207a516a49bbf2fd186cb43b3ab` | Clean. Source version 16.55.2 |
-| erpnext | frappe/erpnext (upstream) | version-16, `495380b59c8701629f25089bd3807e6ddf7f26c6` | Clean. Source version 16.54.0 |
+| Checkout                   | Remote                                         | Branch and exact HEAD                                  | Working tree at intake                                                                                                                 |
+| -------------------------- | ---------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| erpnext-headless-ecommerce | AgileShift/erpnext-headless-ecommerce (origin) | main, `0fe9420b1f0035dd3a04c73893a8eb53b367bb7b`       | Three untracked trust checklist/audit files                                                                                            |
+| grupo_real_tools           | AgileShift/grupo_real_tools (origin)           | main, `8cd36c01aaa42e85b4d9453fa8830e97327f3bc9`       | One commit ahead. Existing app docs, hooks, localization, Payment Settlement and Procurement changes                                   |
+| gr_tools                   | AgileShift/gr_tools (upstream)                 | develop, `2bc608b6b1b697752481588d8ff27eb99afb14b7`    | Existing staged deletions and unstaged Procurement deletions, hooks and settings fixture changes. Catalog source had no reported edits |
+| frappe                     | frappe/frappe (upstream)                       | version-16, `3d1284c5fdb52207a516a49bbf2fd186cb43b3ab` | Clean. Source version 16.55.2                                                                                                          |
+| erpnext                    | frappe/erpnext (upstream)                      | version-16, `495380b59c8701629f25089bd3807e6ddf7f26c6` | Clean. Source version 16.54.0                                                                                                          |
 
 The bench's `sites/apps.txt` lists both custom apps, Frappe, ERPNext, payments, cargo_management, erpnext_powertranz,
 erpnext_nicaragua and frappe_v16_standard. This file describes locally available apps. Per-site installation, production

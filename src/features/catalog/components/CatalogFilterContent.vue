@@ -10,14 +10,19 @@
       class="!text-neutral-500"
       aria-label="Cerrar filtros"
       @click="emit('close')"
-    ><SfIconClose aria-hidden="true" /></SfButton>
+      ><SfIconClose aria-hidden="true"
+    /></SfButton>
   </div>
 
   <ul class="divide-y divide-neutral-200 border-y border-neutral-200">
     <li>
       <SfAccordionItem v-model="openSections.size">
         <template #summary>
-          <FilterSectionSummary label="Tallas" :selected-values="selectedSizeLabels" :open="openSections.size" />
+          <FilterSectionSummary
+            label="Tallas"
+            :selected-values="selectedSizeLabels"
+            :open="openSections.size"
+          />
         </template>
         <ul :class="['grid gap-2 px-2 pb-4', mobileActions ? 'grid-cols-5' : 'grid-cols-4']">
           <li v-for="size in sizes" :key="size.value" class="flex justify-center">
@@ -37,23 +42,35 @@
     <li>
       <SfAccordionItem v-model="openSections.category">
         <template #summary>
-          <FilterSectionSummary label="Categorías" :selected-values="selectedCategories" :open="openSections.category" />
+          <FilterSectionSummary
+            label="Categorías"
+            :selected-values="selectedCategories"
+            :open="openSections.category"
+          />
         </template>
         <div class="px-2 pb-4">
           <div v-if="searchable" class="mb-3">
-            <SfInput v-model="categorySearch" aria-label="Buscar categoría" placeholder="Buscar categoría" />
+            <SfInput
+              v-model="categorySearch"
+              aria-label="Buscar categoría"
+              placeholder="Buscar categoría"
+            />
             <button
               v-if="categorySearch"
               type="button"
               class="mt-2 text-sm font-semibold text-primary-700 underline"
               @click="categorySearch = ''"
-            >Limpiar búsqueda</button>
+            >
+              Limpiar búsqueda
+            </button>
           </div>
           <p
             v-if="searchable && categorySearch.trim() && !visibleCategories.length"
             role="status"
             class="mb-3 text-sm text-neutral-700"
-          >No encontramos categorías con ese nombre.</p>
+          >
+            No encontramos categorías con ese nombre.
+          </p>
           <ul>
             <li v-for="category in visibleCategories" :key="category">
               <SfListItem
@@ -73,7 +90,7 @@
                     :value="category"
                   />
                 </template>
-                <span class="break-words text-sm">{{ category }}</span>
+                <span class="text-sm break-words">{{ category }}</span>
               </SfListItem>
             </li>
           </ul>
@@ -84,7 +101,11 @@
     <li>
       <SfAccordionItem v-model="openSections.color">
         <template #summary>
-          <FilterSectionSummary label="Colores" :selected-values="selectedColorLabels" :open="openSections.color" />
+          <FilterSectionSummary
+            label="Colores"
+            :selected-values="selectedColorLabels"
+            :open="openSections.color"
+          />
         </template>
         <div class="px-2 pb-4">
           <div v-if="searchable" class="mb-3">
@@ -94,13 +115,17 @@
               type="button"
               class="mt-2 text-sm font-semibold text-primary-700 underline"
               @click="colorSearch = ''"
-            >Limpiar búsqueda</button>
+            >
+              Limpiar búsqueda
+            </button>
           </div>
           <p
             v-if="searchable && attributesLoaded && colorSearch.trim() && !visibleColors.length"
             role="status"
             class="mb-3 text-sm text-neutral-700"
-          >No encontramos colores con ese nombre.</p>
+          >
+            No encontramos colores con ese nombre.
+          </p>
           <ul :class="['grid gap-2', mobileActions ? 'grid-cols-2' : 'grid-cols-1']">
             <li v-for="color in visibleColors" :key="color.value">
               <SfChip
@@ -116,7 +141,9 @@
                     :style="{ backgroundColor: getColorSwatch(color.value) }"
                   />
                 </template>
-                <span class="break-words text-left">{{ formatAttributeDisplayValue('Color', color.value, color.abbr) }}</span>
+                <span class="text-left break-words">{{
+                  formatAttributeDisplayValue('Color', color.value, color.abbr)
+                }}</span>
               </SfChip>
             </li>
           </ul>
@@ -131,8 +158,11 @@
       class="w-full"
       :disabled="!hasActiveFilters"
       @click="emit('clear')"
-    >Limpiar filtros</SfButton>
-    <SfButton v-if="mobileActions" class="w-full" @click="emit('show-products')">Ver productos</SfButton>
+      >Limpiar filtros</SfButton
+    >
+    <SfButton v-if="mobileActions" class="w-full" @click="emit('show-products')"
+      >Ver productos</SfButton
+    >
   </div>
 </template>
 
@@ -180,7 +210,8 @@ const openSections = ref<Record<CatalogFilterSection, boolean>>({
   color: props.initiallyOpen.includes('color'),
 })
 const hasActiveFilters = computed(
-  () => selectedCategories.value.length + selectedSizes.value.length + selectedColors.value.length > 0,
+  () =>
+    selectedCategories.value.length + selectedSizes.value.length + selectedColors.value.length > 0,
 )
 const visibleCategories = computed(() => {
   const search = props.searchable ? normalizeComparableText(categorySearch.value) : ''
@@ -192,8 +223,9 @@ const visibleColors = computed(() => {
   const search = props.searchable ? normalizeComparableText(colorSearch.value) : ''
   return search
     ? props.colors.filter((color) =>
-        [color.value, formatAttributeDisplayValue('Color', color.value, color.abbr)]
-          .some((value) => normalizeComparableText(value).includes(search)),
+        [color.value, formatAttributeDisplayValue('Color', color.value, color.abbr)].some((value) =>
+          normalizeComparableText(value).includes(search),
+        ),
       )
     : props.colors
 })

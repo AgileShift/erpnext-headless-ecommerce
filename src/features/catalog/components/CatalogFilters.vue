@@ -5,7 +5,7 @@
     :aria-expanded="open"
     aria-controls="catalog-filters-drawer"
     :class="[
-      'catalog-filter-toggle fixed bottom-5 right-4 z-30 inline-flex max-w-[calc(100vw-2rem)] items-center rounded-full border border-neutral-950 bg-neutral-950 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-neutral-800',
+      'catalog-filter-toggle fixed right-4 bottom-5 z-30 inline-flex max-w-[calc(100vw-2rem)] items-center rounded-full border border-neutral-950 bg-neutral-950 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-neutral-800',
       { 'catalog-filter-toggle--desktop-panel': desktopPanel },
     ]"
     @click="emit('update:open', true)"
@@ -14,7 +14,8 @@
     <span
       v-if="activeCount"
       class="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-xs text-neutral-950"
-    >{{ activeCount }}</span>
+      >{{ activeCount }}</span
+    >
   </button>
 
   <aside
@@ -42,7 +43,12 @@
     class="z-40 h-dvh w-[min(100%,26rem)] overflow-y-auto bg-white p-4 shadow-2xl"
     aria-label="Filtros del catálogo"
   >
-    <div ref="drawerContent" class="min-h-full outline-none" data-testid="drawer-content" tabindex="-1">
+    <div
+      ref="drawerContent"
+      class="min-h-full outline-none"
+      data-testid="drawer-content"
+      tabindex="-1"
+    >
       <CatalogFilterContent
         v-model:categories-model="selectedCategories"
         v-model:sizes-model="selectedSizes"

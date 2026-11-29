@@ -94,17 +94,17 @@ requests. Filter values and application remain unchanged; filter-option loading 
 configures the initially expanded sections with `catalog.filters.initiallyOpen`, using `size`, `category` and `color`.
 Clothing Center opens size initially; ForTech opens all three. Shoppers can change the expanded sections.
 
-| Route | Status | Backlog |
-| --- | --- | --- |
-| `/`, `/sale`, `/category/:category`, `/product/:id` | Existing catalog | EC-030 |
-| `/cart` (`/selection` compatibility alias) | Existing local cart and WhatsApp handoff | Storefront pages |
-| `/account` | Email/code simulation | EC-011 |
-| `/account/profile` | Profile form, in-memory changes only | EC-011 / buyer profile |
-| `/account/addresses` | One delivery address, in-memory changes only | EC-040 |
-| `/checkout` | Delivery/pickup, contact, review and simulated result; empty-cart state | EC-043 |
-| `/account/orders` | Empty history and opt-in example | EC-052 |
-| `/account/orders/:id` | Example detail and unknown-order state | EC-052 |
-| Unmatched routes | 404 with catalog link | Navigation |
+| Route                                               | Status                                                                  | Backlog                |
+| --------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------- |
+| `/`, `/sale`, `/category/:category`, `/product/:id` | Existing catalog                                                        | EC-030                 |
+| `/cart` (`/selection` compatibility alias)          | Existing local cart and WhatsApp handoff                                | Storefront pages       |
+| `/account`                                          | Email/code simulation                                                   | EC-011                 |
+| `/account/profile`                                  | Profile form, in-memory changes only                                    | EC-011 / buyer profile |
+| `/account/addresses`                                | One delivery address, in-memory changes only                            | EC-040                 |
+| `/checkout`                                         | Delivery/pickup, contact, review and simulated result; empty-cart state | EC-043                 |
+| `/account/orders`                                   | Empty history and opt-in example                                        | EC-052                 |
+| `/account/orders/:id`                               | Example detail and unknown-order state                                  | EC-052                 |
+| Unmatched routes                                    | 404 with catalog link                                                   | Navigation             |
 
 Account, checkout and order routes are development-only for both brands, through
 `router/previewRoutes.ts`. The account icon opens email access, which links to the account preview.

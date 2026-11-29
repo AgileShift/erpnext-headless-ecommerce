@@ -1,11 +1,5 @@
 <template>
-  <img
-    :key="src"
-    :src="imageUrl"
-    :srcset="imageSrcset"
-    :alt="alt"
-    @error.once="showFallback"
-  />
+  <img :key="src" :src="imageUrl" :srcset="imageSrcset" :alt="alt" @error.once="showFallback" />
 </template>
 
 <script setup lang="ts">

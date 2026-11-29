@@ -11,9 +11,7 @@ export const getProductImageSrcset = (imageUrl: string) => {
   const large = getImgurThumbnailUrl(imageUrl, 'l')
   const huge = getImgurThumbnailUrl(imageUrl, 'h')
 
-  return large === imageUrl && huge === imageUrl
-    ? undefined
-    : `${large} 640w, ${huge} 1024w`
+  return large === imageUrl && huge === imageUrl ? undefined : `${large} 640w, ${huge} 1024w`
 }
 
 export const PRODUCT_IMAGE_PLACEHOLDER = `${import.meta.env.BASE_URL}catalog-image-placeholder.svg`

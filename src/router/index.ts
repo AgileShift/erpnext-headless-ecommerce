@@ -1,5 +1,10 @@
 import { previewRoutes } from './previewRoutes'
-import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded, type RouteRecordRaw } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  type RouteLocationNormalizedLoaded,
+  type RouteRecordRaw,
+} from 'vue-router'
 
 import CatalogView from '@/features/catalog/pages/CatalogView.vue'
 import ContactView from '@/features/content/pages/ContactView.vue'

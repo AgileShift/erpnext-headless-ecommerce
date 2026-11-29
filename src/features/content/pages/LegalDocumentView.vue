@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto w-full max-w-4xl px-4 py-4 md:px-8 md:py-8">
     <div class="border-b border-neutral-200 pb-4">
-      <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+      <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">
         {{ siteConfig.siteName }}
       </p>
       <h1 class="mt-1 text-2xl font-bold text-neutral-950 md:text-3xl">
@@ -22,7 +22,7 @@
 
     <div v-else-if="errorMessage" class="py-6">
       <div
-        class="rounded-lg border border-warning-00 bg-warning-500 px-4 py-3 text-sm font-medium text-neutral-950"
+        class="border-warning-00 rounded-lg border bg-warning-500 px-4 py-3 text-sm font-medium text-neutral-950"
       >
         {{ errorMessage }}
       </div>

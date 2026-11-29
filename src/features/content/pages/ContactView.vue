@@ -1,8 +1,10 @@
 <template>
   <div class="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-10">
-    <section class="grid gap-6 border-b border-neutral-200 pb-8 md:grid-cols-[1.1fr_0.9fr] md:items-end">
+    <section
+      class="grid gap-6 border-b border-neutral-200 pb-8 md:grid-cols-[1.1fr_0.9fr] md:items-end"
+    >
       <div>
-        <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">
           {{ siteConfig.siteName }}
         </p>
         <h1 class="mt-1 text-2xl font-bold text-neutral-950 md:text-3xl">Contacto</h1>
@@ -13,12 +15,16 @@
 
       <div class="rounded-lg border border-primary-300 bg-primary-50 p-4">
         <div class="flex items-start gap-3">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white">
+          <span
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white"
+          >
             <SfIconCall size="sm" />
           </span>
           <div class="min-w-0">
             <p class="text-sm font-semibold text-neutral-950">Atención inmediata</p>
-            <p class="mt-1 text-sm text-neutral-700">Escribinos por WhatsApp para confirmar opciones.</p>
+            <p class="mt-1 text-sm text-neutral-700">
+              Escribinos por WhatsApp para confirmar opciones.
+            </p>
           </div>
         </div>
         <SfButton
@@ -35,14 +41,21 @@
     </section>
 
     <section class="grid gap-4 py-6 md:grid-cols-[1fr_1fr]">
-      <a :class="[contactBlockClass, 'md:row-span-2']" :href="addressLink.href" target="_blank" rel="noreferrer">
+      <a
+        :class="[contactBlockClass, 'md:row-span-2']"
+        :href="addressLink.href"
+        target="_blank"
+        rel="noreferrer"
+      >
         <span :class="contactIconClass">
           <component :is="addressLink.icon" size="sm" />
         </span>
         <span class="min-w-0">
           <span :class="contactLabelClass">{{ addressLink.label }}</span>
           <strong :class="contactValueClass">{{ addressLink.value }}</strong>
-          <span class="mt-3 block text-sm font-semibold text-secondary-700">Abrir en Google Maps</span>
+          <span class="mt-3 block text-sm font-semibold text-secondary-700"
+            >Abrir en Google Maps</span
+          >
         </span>
       </a>
 
@@ -71,7 +84,7 @@
           <SfIconSchedule size="sm" />
         </span>
         <div>
-          <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">
             Horarios de atención
           </p>
           <ul class="mt-2 space-y-1 text-sm leading-6 text-neutral-700">
@@ -84,9 +97,7 @@
     </section>
 
     <section class="rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-      <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-        Redes sociales
-      </p>
+      <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">Redes sociales</p>
       <div class="mt-3 flex flex-wrap gap-2">
         <SfButton
           v-for="social in socialLinks"
@@ -108,11 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  SfButton,
-  SfIconCall,
-  SfIconSchedule,
-} from '@storefront-ui/vue'
+import { SfButton, SfIconCall, SfIconSchedule } from '@storefront-ui/vue'
 import { onMounted } from 'vue'
 import siteConfig from '@/config'
 import { contactLinks, socialLinks } from '@/shared/utils/contactLinks'
@@ -125,10 +132,8 @@ const contactBlockClass =
   'flex min-w-0 gap-3.5 rounded-lg border border-neutral-200 p-4 text-neutral-700 transition hover:-translate-y-px hover:border-secondary-700 hover:shadow-lg'
 const contactIconClass =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-800'
-const contactLabelClass =
-  'block text-xs font-bold uppercase tracking-wide text-neutral-500'
-const contactValueClass =
-  'mt-1 block [overflow-wrap:anywhere] text-neutral-950'
+const contactLabelClass = 'block text-xs font-bold uppercase tracking-wide text-neutral-500'
+const contactValueClass = 'mt-1 block [overflow-wrap:anywhere] text-neutral-950'
 
 onMounted(() => {
   setPageMeta({

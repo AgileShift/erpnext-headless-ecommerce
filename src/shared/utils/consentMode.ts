@@ -14,7 +14,8 @@ const getCookieValue = (name: string) =>
     .slice(1)
     .join('=')
 
-const hasGoogleTagScript = () => Boolean(document.querySelector('script[src*="googletagmanager.com/gtag/js"]'))
+const hasGoogleTagScript = () =>
+  Boolean(document.querySelector('script[src*="googletagmanager.com/gtag/js"]'))
 
 const deleteCookie = (name: string) => {
   document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax`

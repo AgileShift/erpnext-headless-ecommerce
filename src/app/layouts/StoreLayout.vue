@@ -2,12 +2,21 @@
   <main class="flex min-h-screen flex-col">
     <header v-if="isCheckout" class="bg-primary-700 text-(--site-on-accent)">
       <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2">
-        <img :src="'/' + siteConfig.siteLogo" alt="" width="48" height="48" class="size-12 object-contain" />
+        <img
+          :src="'/' + siteConfig.siteLogo"
+          alt=""
+          width="48"
+          height="48"
+          class="size-12 object-contain"
+        />
         <span class="font-semibold">{{ siteConfig.siteName }}</span>
       </div>
     </header>
     <TheNavbar v-else />
-    <div class="mx-auto flex-1" :class="isCheckout ? 'w-full px-4 py-5 sm:px-6 sm:py-8' : 'w-10/12 py-8'">
+    <div
+      class="mx-auto flex-1"
+      :class="isCheckout ? 'w-full px-4 py-5 sm:px-6 sm:py-8' : 'w-10/12 py-8'"
+    >
       <slot />
     </div>
     <TheFooter />

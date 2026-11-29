@@ -38,17 +38,19 @@
         </div>
         <label class="ml-auto flex items-center gap-2 text-sm font-medium text-neutral-700">
           <span>Ordenar por</span>
-          <SfSelect v-model="selectedSort" size="sm" class="min-w-40" aria-label="Ordenar productos">
+          <SfSelect
+            v-model="selectedSort"
+            size="sm"
+            class="min-w-40"
+            aria-label="Ordenar productos"
+          >
             <option value="asc">Orden del catálogo</option>
             <option value="desc">Más recientes</option>
           </SfSelect>
         </label>
       </div>
       <p v-if="isInitialLoading" role="status" class="mb-4 text-neutral-700">Cargando productos…</p>
-      <div
-        class="catalog-product-grid grid gap-6"
-        :aria-busy="loading"
-      >
+      <div class="catalog-product-grid grid gap-6" :aria-busy="loading">
         <template v-if="isInitialLoading">
           <ProductCardSkeleton v-for="index in skeletonCards" :key="`catalog-skeleton-${index}`" />
         </template>

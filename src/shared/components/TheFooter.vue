@@ -3,8 +3,10 @@
     <div class="mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-6">
       <div class="grid gap-5 md:grid-cols-4 md:gap-6">
         <div class="space-y-2 border-b border-neutral-100 pb-4 md:border-b-0 md:pb-0">
-          <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">Legal</p>
-          <nav class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-neutral-700 md:flex md:flex-col">
+          <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">Legal</p>
+          <nav
+            class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-neutral-700 md:flex md:flex-col"
+          >
             <router-link
               v-for="documentRoute in legalLinks"
               :key="documentRoute.key"
@@ -17,18 +19,12 @@
         </div>
 
         <div class="space-y-2 border-b border-neutral-100 pb-4 md:border-b-0 md:pb-0">
-          <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">Compra</p>
+          <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">Compra</p>
           <nav class="grid grid-cols-2 gap-x-4 gap-y-2 md:flex md:flex-col">
-            <router-link
-              class="text-sm text-neutral-700 hover:text-neutral-950"
-              to="/cart"
-            >
+            <router-link class="text-sm text-neutral-700 hover:text-neutral-950" to="/cart">
               Carrito
             </router-link>
-            <router-link
-              class="text-sm text-neutral-700 hover:text-neutral-950"
-              to="/sale"
-            >
+            <router-link class="text-sm text-neutral-700 hover:text-neutral-950" to="/sale">
               SALE
             </router-link>
             <button
@@ -42,7 +38,7 @@
         </div>
         <div class="space-y-2 border-b border-neutral-100 pb-4 md:border-b-0 md:pb-0">
           <router-link
-            class="block text-sm font-semibold uppercase tracking-wide text-neutral-500 hover:text-neutral-950"
+            class="block text-sm font-semibold tracking-wide text-neutral-500 uppercase hover:text-neutral-950"
             to="/contact"
           >
             Contacto
@@ -60,7 +56,7 @@
           </a>
         </div>
         <div class="space-y-2">
-          <p class="text-sm font-semibold uppercase tracking-wide text-neutral-500">Redes</p>
+          <p class="text-sm font-semibold tracking-wide text-neutral-500 uppercase">Redes</p>
           <nav class="grid grid-cols-2 gap-x-4 gap-y-2 md:flex md:flex-col">
             <a
               v-for="social in socialLinks"
