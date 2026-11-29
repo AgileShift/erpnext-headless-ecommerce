@@ -30,6 +30,57 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
+const deferredResponse = () => {
+  let resolve!: (response: Response) => void
+  const promise = new Promise<Response>((complete) => {
+    resolve = complete
+  })
+  return { promise, resolve }
+}
+
+describe('product detail loading', () => {
+  it('keeps the latest product when an older request finishes afterward', async () => {
+    const older = deferredResponse()
+    const newer = deferredResponse()
+    vi.spyOn(globalThis, 'fetch')
+      .mockReturnValueOnce(older.promise)
+      .mockReturnValueOnce(newer.promise)
+    const store = useProductStore()
+    const first = store.loadProduct('shirt')
+    const second = store.loadProduct('dress')
+
+    newer.resolve(response({ ...item, item_code: 'dress' }))
+    await second
+    older.resolve(response(item))
+    await first
+
+    expect(store.currentProduct?.item_code).toBe('dress')
+    expect(store.loadingProduct).toBe(false)
+  })
+
+  it('keeps loading the latest product when an older request fails', async () => {
+    const older = deferredResponse()
+    const newer = deferredResponse()
+    vi.spyOn(globalThis, 'fetch')
+      .mockReturnValueOnce(older.promise)
+      .mockReturnValueOnce(newer.promise)
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const store = useProductStore()
+    const first = store.loadProduct('shirt')
+    const second = store.loadProduct('dress')
+
+    older.resolve(response(null, false))
+    await first
+    expect(store.loadingProduct).toBe(true)
+    expect(errorLog).not.toHaveBeenCalled()
+
+    newer.resolve(response({ ...item, item_code: 'dress' }))
+    await second
+    expect(store.currentProduct?.item_code).toBe('dress')
+    expect(store.loadingProduct).toBe(false)
+  })
+})
+
 describe('catalog loading', () => {
   it('sends all selected filters in one request using the new catalog parameters', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(response([]))
