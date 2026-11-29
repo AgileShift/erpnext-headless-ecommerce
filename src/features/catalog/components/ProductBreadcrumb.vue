@@ -12,8 +12,8 @@
         </SfLink>
       </li>
       <li
-        v-for="section in sections"
-        :key="section.label"
+        v-for="(section, index) in sections"
+        :key="`${index}-${section.label}`"
         class="inline-flex min-w-0 items-center gap-1"
       >
         <SfIconChevronRight size="sm" class="shrink-0" aria-hidden="true" />
@@ -50,18 +50,21 @@ const categoryStore = useCategoryStore()
 
 const sections = computed<{ label: string; to: RouteLocationRaw }[]>(() => {
   if (route.name === 'BundleDetail') return [{ label: 'Combos', to: { name: 'Bundles' } }]
-  if (route.name === 'SaleProduct') return [{ label: 'SALE', to: { name: 'Sale' } }]
+  const origin = route.name === 'SaleProduct' ? [{ label: 'SALE', to: { name: 'Sale' } }] : []
 
   const isCategoryListing = route.name === 'Category'
   const category =
     isCategoryListing || route.name === 'CategoryProduct' ? route.params.category : props.itemGroup
-  if (typeof category !== 'string' || !category) return []
+  if (typeof category !== 'string' || !category) return origin
 
   const path = categoryStore.categoryPath(category)
   const links = isCategoryListing ? path.slice(0, -1) : path.length ? path : [category]
-  return links.map((name) => ({
-    label: name,
-    to: { name: 'Category', params: { category: name } },
-  }))
+  return [
+    ...origin,
+    ...links.map((name) => ({
+      label: name,
+      to: { name: 'Category', params: { category: name } },
+    })),
+  ]
 })
 </script>

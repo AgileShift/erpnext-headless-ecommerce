@@ -396,6 +396,8 @@ it('shares one Item Group load and uses its ancestors in breadcrumbs', async () 
       { path: '/', name: 'Home', component: page },
       { path: '/categoria/:category', name: 'Category', component: page },
       { path: '/producto/:id', name: 'Product', component: page },
+      { path: '/sale', name: 'Sale', component: page },
+      { path: '/sale/producto/:id', name: 'SaleProduct', component: page },
     ],
   })
   await router.push('/producto/123')
@@ -405,6 +407,13 @@ it('shares one Item Group load and uses its ancestors in breadcrumbs', async () 
   })
   expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
     '/',
+    '/categoria/Bottoms',
+    '/categoria/Falda-Shorts',
+  ])
+  await router.push('/sale/producto/123')
+  expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+    '/',
+    '/sale',
     '/categoria/Bottoms',
     '/categoria/Falda-Shorts',
   ])
