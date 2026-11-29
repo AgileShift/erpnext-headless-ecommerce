@@ -90,7 +90,7 @@ it('retries the bundle listing and requires every included category without anot
   await flushPromises()
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(fetch).toHaveBeenLastCalledWith(
-    'http://clothing.localhost:8000/api/v2/method/grupo_real_tools.ecommerce.api.product_bundle.get_bundles',
+    'http://clothing.localhost:8000/api/v2/method/grupo_real_tools.ecommerce.api.product_bundle.get_product_bundles',
   )
   expect(wrapper.findAll('article')).toHaveLength(3)
   expect(

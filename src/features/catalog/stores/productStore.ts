@@ -404,7 +404,7 @@ export const useProductStore = defineStore('product', {
 
     async fetchProduct(itemCode: string): Promise<Product> {
       const product = await callFrappeMethod<unknown>(
-        'grupo_real_tools.ecommerce.api.item.get_items_from_template',
+        'grupo_real_tools.ecommerce.api.item.get_item_detail',
         { item_code: itemCode },
       )
       const item = Array.isArray(product) ? product[0] : product

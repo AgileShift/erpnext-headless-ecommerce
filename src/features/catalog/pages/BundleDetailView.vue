@@ -203,7 +203,7 @@ watch(
     failed.value = false
     try {
       const result = await callFrappeMethod<ProductBundle>(
-        'grupo_real_tools.ecommerce.api.product_bundle.get_bundle',
+        'grupo_real_tools.ecommerce.api.product_bundle.get_product_bundle',
         { item_code: itemCode },
       )
       if (current) bundle.value = result

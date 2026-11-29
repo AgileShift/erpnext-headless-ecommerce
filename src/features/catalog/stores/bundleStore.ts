@@ -18,7 +18,7 @@ export const useBundleStore = defineStore('bundles', {
       this.failed = false
       try {
         const result = await callFrappeMethod<ProductBundle[]>(
-          'grupo_real_tools.ecommerce.api.product_bundle.get_bundles',
+          'grupo_real_tools.ecommerce.api.product_bundle.get_product_bundles',
         )
         if (!Array.isArray(result)) throw new Error('Invalid bundle listing')
         this.list = result

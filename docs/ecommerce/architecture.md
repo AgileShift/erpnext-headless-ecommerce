@@ -43,7 +43,7 @@ flowchart TD
     Route -->|"/, /category/…, /sale"| Products["Product listing"]
     Route -->|"/combos · Clothing Center"| Bundles["Product Bundle listing"]
     Products --> ItemsAPI["Frappe v2 · get_items()"]
-    Bundles --> BundlesAPI["Frappe v2 · get_bundles()"]
+    Bundles --> BundlesAPI["Frappe v2 · get_product_bundles()"]
     ItemsAPI --> ProductUI["Product card · category, size and color filters"]
     BundlesAPI --> BundleUI["Bundle card · filter by included categories"]
     ProductUI --> Layout["Shared Vue catalog · grid, filter panel and drawer, sort and feedback"]
@@ -100,7 +100,7 @@ flowchart LR
     Includes --> Grid
 ```
 
-The bundle branch loads its list and warehouse availability through `get_bundles()`. Filter changes reuse that
+The bundle branch loads its list and warehouse availability through `get_product_bundles()`. Filter changes reuse that
 response in Vue. For example, selecting **Vestidos** and **Zapatos** keeps bundles with at least one component in
 each group. The parent Item Group does not supply values for this filter.
 
