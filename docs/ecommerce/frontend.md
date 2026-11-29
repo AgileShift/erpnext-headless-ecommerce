@@ -118,6 +118,29 @@ These are UI previews, not completed commerce tickets. Real authentication, owne
 persistence, authoritative quotes, changed-price/stock recovery, order confirmation, documents and payments
 remain dependent on the backend tickets. No production private-routing work is included.
 
+## Catalog terminology and shared components
+
+The storefront feature is called `catalog`. It covers product and bundle listings, filters, and detail pages.
+Use ERPNext terms such as Item, Item Group, and Product Bundle at the integration boundary. In storefront code,
+use Product for a product listing or detail, SKU for the sellable choice, Category for navigation, and Bundle
+for a combo. Name components shared by products and bundles with the `Catalog` prefix.
+
+```mermaid
+flowchart LR
+    P["ProductCard"] --> C["CatalogCard"]
+    B["BundleCard"] --> C
+    G["Catalog grid · loading"] --> CS["CatalogCardSkeleton"]
+    PD["ProductView"] --> D["CatalogDetail"]
+    BD["BundleDetailView"] --> D
+    D --> CG["CatalogGallery"]
+    PD --> DS["CatalogDetailSkeleton"]
+    BD --> DS
+```
+
+The shared detail layout renders the breadcrumb, gallery, title, pricing, availability, and WhatsApp action.
+Slots place selectors, included pieces, cart actions, and applicable policy messages. Both detail pages use
+`CatalogDetailSkeleton` while loading.
+
 ## UI references and verification
 
 Checked installed `@storefront-ui/vue` 3.1.4 exports for `SfButton` and `SfInput`. Forms and summary follow

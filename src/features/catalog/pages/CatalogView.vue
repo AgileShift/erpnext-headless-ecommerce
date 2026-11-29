@@ -52,7 +52,7 @@
       <p v-if="isInitialLoading" role="status" class="mb-4 text-neutral-700">Cargando productos…</p>
       <div class="catalog-product-grid grid gap-6" :aria-busy="loading">
         <template v-if="isInitialLoading">
-          <ProductCardSkeleton v-for="index in skeletonCards" :key="`catalog-skeleton-${index}`" />
+          <CatalogCardSkeleton v-for="index in skeletonCards" :key="`catalog-skeleton-${index}`" />
         </template>
 
         <ProductCard
@@ -117,7 +117,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { SfButton, SfChip, SfIconCloseSm, SfLoaderCircular, SfSelect } from '@storefront-ui/vue'
 import ProductBreadcrumb from '@/features/catalog/components/ProductBreadcrumb.vue'
 import ProductCard from '@/features/catalog/components/ProductCard.vue'
-import ProductCardSkeleton from '@/features/catalog/components/ProductCardSkeleton.vue'
+import CatalogCardSkeleton from '@/features/catalog/components/skeletons/CatalogCardSkeleton.vue'
 import CatalogFilters from '@/features/catalog/components/CatalogFilters.vue'
 import { useProductStore } from '@/features/catalog/stores/productStore'
 import { ROOT_CATEGORY_NAME, useCategoryStore } from '@/features/catalog/stores/categoryStore'

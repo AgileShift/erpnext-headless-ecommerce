@@ -1,32 +1,20 @@
 <template>
-  <div
-    class="flex h-full max-w-[300px] flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-shadow hover:shadow-lg"
+  <CatalogCard
+    :title="product.item_name"
+    :to="productUrl"
+    :image="product.image"
+    :eager="eager"
+    :on-sale="Boolean(product.price.discount_percent)"
+    :price="{
+      local: product.price_summary.local_formatted_price,
+      usd: product.price_summary.formatted_price,
+    }"
+    :original-price="product.price.formatted_mrp"
+    :discount="
+      product.price.discount_percent ? product.price.formatted_discount_percent : undefined
+    "
   >
-    <div class="relative aspect-square overflow-hidden">
-      <SaleBadge v-if="product.price.discount_percent" class="absolute top-2 left-2" />
-      <SfLink tag="router-link" :to="productUrl" class="block h-full">
-        <ProductImage
-          :src="product.image"
-          sizes="(min-width: 1280px) 280px, (min-width: 768px) 33vw, 50vw"
-          :alt="product.item_name"
-          responsive
-          width="300"
-          height="300"
-          :loading="eager ? 'eager' : 'lazy'"
-          decoding="async"
-          :fetchpriority="eager ? 'high' : 'low'"
-          class="block h-full w-full object-cover"
-        />
-      </SfLink>
-    </div>
-    <div class="flex flex-1 flex-col border-t border-neutral-200 p-3 pb-2 sm:p-4 sm:pb-2">
-      <SfLink
-        tag="router-link"
-        :to="productUrl"
-        variant="secondary"
-        class="text-sm leading-snug font-semibold no-underline md:text-base"
-        >{{ product.item_name }}</SfLink
-      >
+    <template #category>
       <SfLink
         tag="router-link"
         :to="{ name: 'Category', params: { category: product.item_group } }"
@@ -35,25 +23,11 @@
       >
         {{ product.item_group }}
       </SfLink>
-
-      <div class="mt-2">
-        <span class="block text-sm leading-tight font-bold md:text-base">
-          <span>{{ product.price_summary.local_formatted_price }}</span>
-          <span class="font-thin"> | </span>
-          <span>{{ product.price_summary.formatted_price }}</span>
-        </span>
-
-        <span v-if="product.price.discount_percent" class="block font-bold">
-          <s class="text-sm text-neutral-400 md:text-base">{{ product.price.formatted_mrp }}</s>
-          <span class="pl-1 text-sm text-(--site-sale-text) md:text-base"
-            >{{ product.price.formatted_discount_percent }} OFF</span
-          >
-        </span>
-      </div>
-
+    </template>
+    <template #details>
       <div
         v-if="cardColor || visibleAttributes.length"
-        class="mt-auto space-y-0.5 pt-3 text-xs leading-5 text-neutral-700"
+        class="space-y-0.5 pt-3 text-xs leading-5 text-neutral-700"
       >
         <div v-if="cardColor">
           <span class="font-medium text-neutral-500">Color:</span>
@@ -64,25 +38,24 @@
           {{ attribute.values.join(' · ') }}
         </div>
       </div>
-
-      <div class="space-y-2 pt-3" :class="{ 'mt-auto': !cardColor && !visibleAttributes.length }">
-        <SfButton size="sm" class="site-primary-label w-full justify-center" @click="openQuickAdd">
-          Agregar al carrito
-        </SfButton>
-        <ContactButton
-          class="w-full justify-center !px-1 !text-xs"
-          size="sm"
-          suffix="WhatsApp"
-          aria-label="Consultar por WhatsApp"
-          tertiary
-          :item_name="product.item_name"
-          :message="whatsappMessage"
-        />
-      </div>
+    </template>
+    <template #actions>
+      <SfButton size="sm" class="site-primary-label w-full justify-center" @click="openQuickAdd">
+        Agregar al carrito
+      </SfButton>
+      <ContactButton
+        class="w-full justify-center !px-1 !text-xs"
+        size="sm"
+        suffix="WhatsApp"
+        aria-label="Consultar por WhatsApp"
+        tertiary
+        :item_name="product.item_name"
+        :message="whatsappMessage"
+      />
       <p v-if="added" role="status" class="mt-2 text-center text-xs text-neutral-700">
         Agregado al carrito
       </p>
-    </div>
+    </template>
     <QuickAddModal
       v-model="showQuickAdd"
       :card="product"
@@ -90,7 +63,7 @@
       :product-url="productUrl"
       @added="added = true"
     />
-  </div>
+  </CatalogCard>
 </template>
 
 <script lang="ts" setup>
@@ -99,8 +72,7 @@ import { SfButton, SfLink } from '@storefront-ui/vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Product } from '@/features/catalog/types/Product'
 import ContactButton from '@/shared/components/ContactButton.vue'
-import ProductImage from '@/shared/components/ProductImage.vue'
-import SaleBadge from '@/shared/components/SaleBadge.vue'
+import CatalogCard from './cards/CatalogCard.vue'
 import QuickAddModal from './QuickAddModal.vue'
 import siteConfig from '@/config'
 import { formatVariantAttributeLabel } from '@/features/catalog/utils/attributeFormatting'

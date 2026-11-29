@@ -1,5 +1,8 @@
 const IMGUR_IMAGE_PATTERN = /^https:\/\/i\.imgur\.com\/([^/.]+)\.(jpe?g|png)$/i
 
+export const resolveProductImageUrl = (path: string | null | undefined, baseUrl: string) =>
+  path?.startsWith('/') ? baseUrl + path : path || ''
+
 const getImgurThumbnailUrl = (imageUrl: string, size: 'l' | 'h') =>
   imageUrl.replace(IMGUR_IMAGE_PATTERN, (_, imageId: string, extension: string) => {
     return `https://i.imgur.com/${imageId}${size}.${extension}`

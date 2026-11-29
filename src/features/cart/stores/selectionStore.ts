@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { ProductPrice, ProductVariantAttributes } from '@/features/catalog/types/Product'
+import type { ProductBundle } from '@/features/catalog/types/ProductBundle'
 
 const STORAGE_KEY = 'local-selection'
 
@@ -10,6 +11,7 @@ export interface SelectionItem {
   item_name: string
   image: string
   attributes: ProductVariantAttributes
+  bundleComponents?: Pick<ProductBundle['components'][number], 'item_code' | 'item_name' | 'qty'>[]
   attributeAbbreviations?: ProductVariantAttributes
   price: ProductPrice
   qty: number

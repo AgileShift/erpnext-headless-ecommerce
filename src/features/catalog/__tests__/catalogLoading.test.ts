@@ -150,7 +150,7 @@ describe('catalog loading', () => {
       mount(CatalogView, {
         global: {
           plugins: [router],
-          stubs: { ProductCard: true, ProductCardSkeleton: true, SfThumbnail: true },
+          stubs: { ProductCard: true, CatalogCardSkeleton: true, SfThumbnail: true },
         },
       })
     const wrapper = mountCatalog()
@@ -209,7 +209,7 @@ describe('catalog loading', () => {
         plugins: [router],
         stubs: {
           ProductCard: true,
-          ProductCardSkeleton: true,
+          CatalogCardSkeleton: true,
           SfChip: true,
           SfThumbnail: true,
           SfButton: { template: '<button><slot /></button>' },
@@ -251,7 +251,7 @@ describe('catalog loading', () => {
       attachTo: document.body,
       global: {
         plugins: [router],
-        stubs: { ProductCard: true, ProductCardSkeleton: true, SfChip: true, SfThumbnail: true },
+        stubs: { ProductCard: true, CatalogCardSkeleton: true, SfChip: true, SfThumbnail: true },
       },
     })
     await flushPromises()
@@ -303,7 +303,7 @@ describe('catalog loading', () => {
       props: { color: ['Azul'] },
       global: {
         plugins: [router],
-        stubs: { ProductCard: true, ProductCardSkeleton: true, SfThumbnail: true },
+        stubs: { ProductCard: true, CatalogCardSkeleton: true, SfThumbnail: true },
       },
     })
     await flushPromises()
@@ -346,7 +346,7 @@ describe('catalog loading', () => {
       props: { category: ['Blusas'] },
       global: {
         plugins: [router],
-        stubs: { ProductCard: true, ProductCardSkeleton: true, SfThumbnail: true },
+        stubs: { ProductCard: true, CatalogCardSkeleton: true, SfThumbnail: true },
       },
     })
     await flushPromises()
