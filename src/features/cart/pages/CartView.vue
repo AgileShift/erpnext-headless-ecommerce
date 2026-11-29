@@ -180,7 +180,8 @@ const getProductLink = (item: SelectionItem) => {
   const color = item.attributes.Color
 
   return {
-    path: `/product/${getProductItemCode(item)}`,
+    name: 'Product',
+    params: { id: getProductItemCode(item) },
     query: color ? { color } : {},
   }
 }

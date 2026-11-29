@@ -15,6 +15,11 @@
       @clear="clearFilters"
     />
     <div class="catalog-content">
+      <ProductBreadcrumb
+        v-if="route.name === 'Category' && typeof route.params.category === 'string'"
+        :title="route.params.category"
+        class="mb-4"
+      />
       <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div v-if="activeFilters.length" class="flex flex-wrap gap-2">
           <SfChip
@@ -108,6 +113,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { SfButton, SfChip, SfIconCloseSm, SfLoaderCircular, SfSelect } from '@storefront-ui/vue'
+import ProductBreadcrumb from '@/features/catalog/components/ProductBreadcrumb.vue'
 import ProductCard from '@/features/catalog/components/ProductCard.vue'
 import ProductCardSkeleton from '@/features/catalog/components/ProductCardSkeleton.vue'
 import CatalogFilters from '@/features/catalog/components/CatalogFilters.vue'
@@ -236,7 +242,7 @@ const applyFilters = async (closeFilters = false) => {
 
   const path =
     nextCategories.length === 1
-      ? `/category/${encodeURIComponent(nextCategories[0])}`
+      ? `/categoria/${encodeURIComponent(nextCategories[0])}`
       : props.sale
         ? '/sale'
         : '/'

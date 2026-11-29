@@ -29,7 +29,7 @@
       >
       <SfLink
         tag="router-link"
-        :to="`/category/${product.item_group}`"
+        :to="{ name: 'Category', params: { category: product.item_group } }"
         variant="secondary"
         class="pb-1 pt-1 text-xs leading-4 text-neutral-500 no-underline"
       >
@@ -88,6 +88,7 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { SfButton, SfLink } from '@storefront-ui/vue'
+import { useRoute, useRouter } from 'vue-router'
 import type { Product } from '@/features/catalog/types/Product'
 import ContactButton from '@/shared/components/ContactButton.vue'
 import ProductImage from '@/shared/components/ProductImage.vue'
@@ -100,6 +101,9 @@ const props = defineProps<{
   product: Product
   eager?: boolean
 }>()
+
+const route = useRoute()
+const router = useRouter()
 
 const visibleAttributeNames = siteConfig.catalog.productCardVisibleAttributes
 
@@ -128,10 +132,19 @@ const cardColor = computed(() => {
   return colorAttribute?.[1][0] || null
 })
 
-const productUrl = computed(() => ({
-  path: `/product/${props.product.item_code}`,
-  query: cardColor.value ? { color: cardColor.value } : {},
-}))
+const productUrl = computed(() => {
+  const params = { id: props.product.item_code }
+  const destination = route.name === 'Sale'
+    ? { name: 'SaleProduct', params }
+    : route.name === 'Category' && typeof route.params.category === 'string'
+      ? { name: 'CategoryProduct', params: { ...params, category: route.params.category } }
+      : { name: 'Product', params }
+
+  return {
+    path: router.resolve(destination).path,
+    query: cardColor.value ? { color: cardColor.value } : {},
+  }
+})
 
 const availableOptionsMessage = computed(() =>
   Object.entries(props.product.available_attributes)

@@ -7,6 +7,8 @@
     v-else-if="product"
     class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-y-4 px-4 md:grid-cols-2 md:items-start md:gap-x-[60px] md:px-8"
   >
+    <ProductBreadcrumb class="md:col-span-2" :title="displayedItemName" :item-group="product.item_group" />
+
     <section class="w-full min-w-0">
       <div class="flex flex-col gap-3 md:flex-row-reverse md:items-start">
       <div class="relative min-w-0 flex-1">
@@ -120,15 +122,6 @@
     </section>
 
     <section class="w-full min-w-0 md:max-w-xl">
-      <SfLink
-        tag="router-link"
-        :to="`/category/${product.item_group}`"
-        variant="secondary"
-        class="block no-underline pt-0.5 pb-1 font-light leading-5 text-neutral-700"
-      >
-        {{ product.item_group }}
-      </SfLink>
-
       <h1 class="mb-2 text-lg font-bold leading-snug text-neutral-950 md:text-xl">
         {{ displayedItemName }}
       </h1>
@@ -223,14 +216,7 @@
     <h1 class="font-headings text-black">Producto no encontrado</h1>
   </div>
 
-  <div class="mx-auto mt-8 flex w-full max-w-7xl justify-end px-4 md:mt-12 md:px-8">
-    <SfButton size="lg" class="text-center site-primary-label" type="button" @click="returnToCatalog">
-      <template #prefix>
-        <SfIconArrowBack size="sm" />
-      </template>
-      <template #suffix>Volver a la lista</template>
-    </SfButton>
-  </div>
+  <BackToListing />
 </template>
 
 <script setup lang="ts">
@@ -239,7 +225,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useProductStore } from '@/features/catalog/stores/productStore'
 import {
   SfButton,
-  SfLink,
   SfLoaderCircular,
   SfIconPackage,
   SfIconSafetyCheck,
@@ -247,12 +232,13 @@ import {
   SfIconAdd,
   SfIconRemove,
   SfIconClose,
-  SfIconArrowBack,
   SfIconShoppingCart,
   SfModal,
   useDisclosure,
 } from '@storefront-ui/vue'
 import ContactButton from '@/shared/components/ContactButton.vue'
+import BackToListing from '@/features/catalog/components/BackToListing.vue'
+import ProductBreadcrumb from '@/features/catalog/components/ProductBreadcrumb.vue'
 import ProductImage from '@/shared/components/ProductImage.vue'
 import SaleBadge from '@/shared/components/SaleBadge.vue'
 import ProductAttributeChip from '@/features/catalog/components/ProductAttributeChip.vue'
@@ -265,15 +251,6 @@ const route = useRoute()
 const router = useRouter()
 const productStore = useProductStore()
 const selectionStore = useSelectionStore()
-
-const returnToCatalog = () => {
-  const previous = router.options.history.state.back
-  if (typeof previous === 'string' && router.resolve(previous).meta.isCatalog) {
-    router.back()
-  } else {
-    void router.push({ name: 'Home' })
-  }
-}
 
 const imageZoomModal = ref<InstanceType<typeof SfModal> | null>(null)
 const imageZoomLevel = ref(1)
@@ -723,7 +700,8 @@ const whatsappMessage = computed(() => {
 const productMetaDescription = computed(() => {
   const price = [displayedLocalPrice.value, displayedUsdPrice.value].filter(Boolean).join(' | ')
 
-  return product.value?.item_name ? getProductMetaDescription(product.value.item_name, price) : ''
+  const name = product.value?.item_name || displayedItemName.value
+  return name ? getProductMetaDescription(name, price) : ''
 })
 
 watch(
@@ -748,17 +726,17 @@ watch(
     route.fullPath,
   ],
   () => {
-    if (!product.value || !displayedItemName.value) {
+    if (product.value?.item_code !== route.params.id || !product.value || !displayedItemName.value) {
       return
     }
 
     setPageMeta({
-      title: product.value.item_name,
+      title: product.value.item_name || displayedItemName.value,
       description: productMetaDescription.value,
-      canonicalPath: route.fullPath,
+      canonicalPath: router.resolve({ name: 'Product', params: { id: product.value.item_code } }).href,
       imagePath: displayedImage.value,
     })
   },
-  { immediate: true },
+  { immediate: true, flush: 'post' },
 )
 </script>

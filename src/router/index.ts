@@ -1,5 +1,5 @@
 import { previewRoutes } from './previewRoutes'
-import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalizedLoaded, type RouteRecordRaw } from 'vue-router'
 
 import CatalogView from '@/features/catalog/pages/CatalogView.vue'
 import ContactView from '@/features/content/pages/ContactView.vue'
@@ -18,11 +18,38 @@ const getQueryValues = (value: RouteLocationNormalizedLoaded['query'][string]) =
 
 const getFilterProps = (route: RouteLocationNormalizedLoaded) => ({
   category:
-    typeof route.params.category === 'string' ? [route.params.category] : getQueryValues(route.query.category),
+    typeof route.params.category === 'string'
+      ? [route.params.category]
+      : getQueryValues(route.query.category),
   sale: route.path === '/sale' || route.query.sale === '1',
   size: getQueryValues(route.query.size),
   color: getQueryValues(route.query.color),
 })
+
+const catalogRoutes: RouteRecordRaw[] = [
+  { path: '/', name: 'Home' },
+  { path: '/sale', name: 'Sale' },
+  { path: '/categoria/:category', alias: '/category/:category', name: 'Category' },
+].map((route) => ({
+  ...route,
+  component: CatalogView,
+  props: getFilterProps,
+  meta: { isCatalog: true },
+}))
+
+const productRoutes: RouteRecordRaw[] = [
+  { path: '/producto/:id(.*)', alias: '/product/:id(.*)', name: 'Product' },
+  { path: '/sale/producto/:id(.*)', alias: '/sale/product/:id(.*)', name: 'SaleProduct' },
+  {
+    path: '/categoria/:category/producto/:id(.*)',
+    alias: '/category/:category/product/:id(.*)',
+    name: 'CategoryProduct',
+  },
+].map((route) => ({
+  ...route,
+  component: ProductView,
+  meta: { productDetail: true },
+}))
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -30,15 +57,7 @@ const router = createRouter({
     return savedPosition || { top: 0 }
   },
   routes: [
-    { path: '/', name: 'Home', component: CatalogView, props: getFilterProps, meta: { isCatalog: true } },
-    { path: '/sale', name: 'Sale', component: CatalogView, props: getFilterProps, meta: { isCatalog: true } },
-    {
-      path: '/category/:category',
-      name: 'Category',
-      component: CatalogView,
-      props: getFilterProps,
-      meta: { isCatalog: true },
-    },
+    ...catalogRoutes,
     { path: '/contact', alias: '/contacto', name: 'Contact', component: ContactView },
     ...getEnabledLegalDocumentRoutes().map((documentRoute) => ({
       path: documentRoute.path,
@@ -47,7 +66,7 @@ const router = createRouter({
       props: { docKey: documentRoute.key },
       meta: { legalDocument: true },
     })),
-    { path: '/product/:id(.*)', name: 'Product', component: ProductView, props: false },
+    ...productRoutes,
     {
       path: '/cart',
       alias: '/selection',
@@ -55,7 +74,11 @@ const router = createRouter({
       component: SelectionView,
     },
     ...previewRoutes,
-    { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/shared/pages/NotFoundView.vue') },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: () => import('@/shared/pages/NotFoundView.vue'),
+    },
   ],
 })
 

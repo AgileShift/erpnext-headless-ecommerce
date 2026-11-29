@@ -175,6 +175,7 @@
                         <SfListItem
                           tag="router-link"
                           :to="getCategoryLink(node)"
+                          :class="isCurrentCategory(node) && currentSectionClass"
                           size="sm"
                           class="typography-text-sm rounded-md py-1.5 !text-(--site-ink) hover:!bg-(--site-surface-soft)"
                           @click="close()"
@@ -189,6 +190,7 @@
                     <SfListItem
                       tag="router-link"
                       :to="getCategoryLink(node)"
+                      :class="isCurrentCategory(node) && currentSectionClass"
                       size="sm"
                       class="typography-text-sm mb-2 rounded-md py-2 font-semibold !text-(--site-ink) hover:!bg-(--site-surface-soft)"
                       @click="close()"
@@ -200,6 +202,7 @@
                         <SfListItem
                           tag="router-link"
                           :to="getCategoryLink(child)"
+                          :class="isCurrentCategory(child) && currentSectionClass"
                           size="sm"
                           class="typography-text-sm rounded-md py-1.5 !text-(--site-ink) hover:!bg-(--site-surface-soft)"
                           @click="close()"
@@ -218,7 +221,7 @@
               @mouseenter="close()"
               tag="router-link"
               to="/sale"
-              :class="route.name === 'Sale' && currentSectionClass"
+              :class="isSaleSection && currentSectionClass"
               variant="tertiary"
               size="sm"
               class="group font-semibold !text-(--site-accent-strong) hover:!bg-(--site-surface-soft) active:!bg-primary-200"
@@ -289,7 +292,7 @@
               <router-link
                 to="/sale"
                 class="block px-4 py-3 text-left"
-                :class="route.name === 'Sale' && currentSectionClass"
+                :class="isSaleSection && currentSectionClass"
                 @click="close()"
               >
                 Sale
@@ -307,6 +310,7 @@
                   size="lg"
                   tag="router-link"
                   :to="getCategoryLink(node)"
+                  :class="isCurrentCategory(node) && currentSectionClass"
                   class="first-of-type:mt-2"
                   @click="close()"
                 >
@@ -316,7 +320,13 @@
                 </SfListItem>
               </li>
               <li v-else>
-                <SfListItem size="lg" tag="button" type="button" @click="goNext(node.name)">
+                <SfListItem
+                  size="lg"
+                  tag="button"
+                  type="button"
+                  :class="isCurrentCategory(node) && currentSectionClass"
+                  @click="goNext(node.name)"
+                >
                   <div class="flex justify-between items-center">
                     <div class="flex items-center">
                       <p class="text-left">{{ node.name }}</p>
@@ -351,6 +361,7 @@ import {
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { unrefElement } from '@vueuse/core'
+import { useProductStore } from '@/features/catalog/stores/productStore'
 import type { Category } from '@/features/catalog/types/Category'
 import siteConfig from '@/config'
 import { ROOT_CATEGORY_NAME, useCategoryStore } from '@/features/catalog/stores/categoryStore'
@@ -358,8 +369,10 @@ import { useSelectionStore } from '@/features/cart/stores/selectionStore'
 
 const siteLogo = `/${siteConfig.siteLogo}`
 const route = useRoute()
-const currentSectionClass = '!bg-(--site-surface-soft) underline underline-offset-4'
+const currentSectionClass = '!bg-(--site-surface-soft) !font-semibold'
+const isSaleSection = computed(() => route.name === 'Sale' || route.name === 'SaleProduct')
 const showAccountPreview = import.meta.env.DEV
+const productStore = useProductStore()
 const categoryStore = useCategoryStore()
 const selection = useSelectionStore()
 const content = computed<Category>(() => categoryStore.categoryTree)
@@ -368,12 +381,19 @@ onMounted(() => {
   categoryStore.loadCategories()
 })
 
-const getCategoryLink = (category: Category) => `/category/${encodeURIComponent(category.name)}`
+const getCategoryLink = (category: Category) => ({ name: 'Category', params: { category: category.name } })
+const currentCategory = computed(() => {
+  if (route.name === 'Category' || route.name === 'CategoryProduct') return route.params.category
+  if (route.name === 'Product' && productStore.currentProduct?.item_code === route.params.id) {
+    return productStore.currentProduct?.item_group
+  }
+  return undefined
+})
 const hasCategoryChildren = (category: Category) => category.children.length > 0
-const isCurrentCategory = (category: Category): boolean =>
-  route.name === 'Category' && (
-    route.params.category === category.name || category.children.some(isCurrentCategory)
-  )
+const currentCategoryPath = computed(() =>
+  typeof currentCategory.value === 'string' ? categoryStore.categoryPath(currentCategory.value) : [],
+)
+const isCurrentCategory = (category: Category) => currentCategoryPath.value.includes(category.name)
 const getLeafChildren = (category: Category) =>
   category.children.filter((child) => !hasCategoryChildren(child))
 const getGroupChildren = (category: Category) =>

@@ -14,6 +14,24 @@
 Local routes and dependencies show a catalog application. The Playwright test still targets the Vue starter greeting.
 The workflow establishes repository configuration only. The currently deployed topology remains open.
 
+## Shared Item Group tree
+
+The storefront keeps the tree returned by `get_item_groups()` in the category store for the current app session.
+The navbar and product listing can request the initial load. The store skips concurrent calls and reuses a successful
+response during navigation. Product detail supplies its Item Group from the product payload. Contextual routes use
+the category from the URL, and breadcrumbs and menu highlights resolve its ancestors from the same tree.
+
+```mermaid
+flowchart TD
+    API["Frappe v2 · get_item_groups()"] --> Store["Pinia · categoryStore"]
+    Store --> Menu["Navbar · menu tree"]
+    Store --> Filters["Catalog · category filters"]
+    Store --> Path["categoryPath · parent to child"]
+    Route["Category URL or product Item Group"] --> Path
+    Path --> Breadcrumb["Category and product breadcrumbs"]
+    Path --> Active["Navbar · highlight child and ancestors"]
+```
+
 ## Repository ownership
 
 | Checkout         | Project responsibility                                                                                                                                   |

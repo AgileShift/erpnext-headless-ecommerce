@@ -14,6 +14,7 @@ vi.hoisted(() => {
     }),
   })
 })
+import ProductBreadcrumb from '../components/ProductBreadcrumb.vue'
 import CatalogView from '../pages/CatalogView.vue'
 import { useProductStore } from '../stores/productStore'
 import { fortechConfig } from '@/sites/fortech/config'
@@ -50,14 +51,16 @@ describe('catalog loading', () => {
   it('reads expanded API attributes without changing their names or values', () => {
     const product = useProductStore().formatProduct({
       ...item,
-      variants: [{
-        item_code: 'shirt-m',
-        attributes: {
-          Talla: { value: 'Medium', abbr: 'M' },
-          ' Talla': { value: ' Medium', abbr: 'Other' },
-          Color: 'Negro',
+      variants: [
+        {
+          item_code: 'shirt-m',
+          attributes: {
+            Talla: { value: 'Medium', abbr: 'M' },
+            ' Talla': { value: ' Medium', abbr: 'Other' },
+            Color: 'Negro',
+          },
         },
-      }],
+      ],
     })
     expect(product.variants[0]?.attributes).toEqual({
       Talla: 'Medium',
@@ -70,8 +73,14 @@ describe('catalog loading', () => {
   it('keeps approved image attachments separate for the product and each variant', () => {
     const store = useProductStore()
     const product = store.formatProduct({
-      item_code: 'shirt', item_name: 'Camisa', image: '/files/main.jpg',
-      images: [{ url: '/files/front.jpg' }, { url: 'https://example.com/outside.jpg' }, { url: '/private/files/hidden.jpg' }],
+      item_code: 'shirt',
+      item_name: 'Camisa',
+      image: '/files/main.jpg',
+      images: [
+        { url: '/files/front.jpg' },
+        { url: 'https://example.com/outside.jpg' },
+        { url: '/private/files/hidden.jpg' },
+      ],
       variants: [
         { item_code: 'red', attributes: { Color: 'Rojo' }, images: [{ url: '/files/red.jpg' }] },
         { item_code: 'blue', attributes: { Color: 'Azul' } },
@@ -137,12 +146,13 @@ describe('catalog loading', () => {
     })
     await router.push('/')
     await router.isReady()
-    const mountCatalog = () => mount(CatalogView, {
-      global: {
-        plugins: [router],
-        stubs: { ProductCard: true, ProductCardSkeleton: true, SfThumbnail: true },
-      },
-    })
+    const mountCatalog = () =>
+      mount(CatalogView, {
+        global: {
+          plugins: [router],
+          stubs: { ProductCard: true, ProductCardSkeleton: true, SfThumbnail: true },
+        },
+      })
     const wrapper = mountCatalog()
     await flushPromises()
     expect(fetchMock.mock.calls[0]?.[0]).toContain('sort=asc')
@@ -156,8 +166,10 @@ describe('catalog loading', () => {
 
     const returnedCatalog = mountCatalog()
     await flushPromises()
-    expect(returnedCatalog.get('select[aria-label="Ordenar productos"]').element)
-      .toHaveProperty('value', 'desc')
+    expect(returnedCatalog.get('select[aria-label="Ordenar productos"]').element).toHaveProperty(
+      'value',
+      'desc',
+    )
     expect(store.currentPage).toBe(2)
     expect(store.products.map((product) => product.item_code)).toEqual(['shirt', 'dress'])
     expect(fetchMock).toHaveBeenCalledTimes(requests)
@@ -346,10 +358,7 @@ describe('catalog loading', () => {
     expect(wrapper.findAll('summary')[1]?.text()).toContain('Blusas')
     expect(fetchMock).toHaveBeenCalledTimes(calls)
     expect(router.currentRoute.value.fullPath).toBe('/category/Blusas')
-    await wrapper
-      .get('input[value="Jumpsuits - Largos"]')
-      .element.closest('label')!
-      .click()
+    await wrapper.get('input[value="Jumpsuits - Largos"]').element.closest('label')!.click()
     await wrapper.vm.$nextTick()
     expect(
       (wrapper.get('input[value="Jumpsuits - Largos"]').element as HTMLInputElement).checked,
@@ -358,4 +367,54 @@ describe('catalog loading', () => {
     expect(wrapper.text()).toContain('No encontramos categorías con ese nombre.')
     wrapper.unmount()
   })
+})
+
+it('shares one Item Group load and uses its ancestors in breadcrumbs', async () => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    response([
+      {
+        name: 'Bottoms',
+        parent_item_group: 'All Item Groups',
+        is_group: true,
+        children: [
+          { name: 'Falda-Shorts', parent_item_group: 'Bottoms', is_group: false, children: [] },
+        ],
+      },
+    ]),
+  )
+  const store = useCategoryStore()
+  await Promise.all([store.loadCategories(), store.loadCategories()])
+  await store.loadCategories()
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  expect(store.categoryPath('Falda-Shorts')).toEqual(['Bottoms', 'Falda-Shorts'])
+  expect(store.categoryPath('Unknown')).toEqual([])
+
+  const page = { template: '<div />' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'Home', component: page },
+      { path: '/categoria/:category', name: 'Category', component: page },
+      { path: '/producto/:id', name: 'Product', component: page },
+    ],
+  })
+  await router.push('/producto/123')
+  const wrapper = mount(ProductBreadcrumb, {
+    props: { title: 'Falda short', itemGroup: 'Falda-Shorts' },
+    global: { plugins: [router] },
+  })
+  expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+    '/',
+    '/categoria/Bottoms',
+    '/categoria/Falda-Shorts',
+  ])
+  await router.push('/categoria/Falda-Shorts')
+  await wrapper.setProps({ title: 'Falda-Shorts' })
+  expect(wrapper.findAll('a').map((link) => link.attributes('href'))).toEqual([
+    '/',
+    '/categoria/Bottoms',
+  ])
+  expect(wrapper.get('[aria-current="page"]').text()).toBe('Falda-Shorts')
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  wrapper.unmount()
 })

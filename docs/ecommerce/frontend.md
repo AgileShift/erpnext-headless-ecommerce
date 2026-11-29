@@ -129,3 +129,12 @@ Component tests cover empty checkout, delivery fields, dual currency subtotal, s
 cart deletion and missing order IDs. Production build and type checking verify the feature moves.
 No development server was started and no ERP requests were made for this change. Browser visual acceptance
 remains pending with the user's local server.
+
+### Product routes
+
+New links use `/producto/:id`, `/sale/producto/:id`, and `/categoria/:category/producto/:id`. English aliases remain
+available. The navbar highlights the originating section for contextual URLs and uses the loaded Item Group for direct
+product links. Product metadata uses the direct Spanish route as the canonical URL across all entry points.
+The product detail uses **Volver a la lista** to restore a previous listing through browser history or open the
+listing for the current context. A Storefront UI breadcrumb above the gallery and product information shows the
+active section and current item.

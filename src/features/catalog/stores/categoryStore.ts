@@ -11,6 +11,17 @@ const createRootCategory = (children: Category[] = []): Category => ({
   children,
 })
 
+const findCategoryPath = (children: Category[], name: string): string[] => {
+  for (const category of children) {
+    if (category.name === name) return [category.name]
+
+    const path = findCategoryPath(category.children, name)
+    if (path.length) return [category.name, ...path]
+  }
+
+  return []
+}
+
 export const useCategoryStore = defineStore('category', {
   state: () => ({
     categoryTree: createRootCategory(),
@@ -18,6 +29,9 @@ export const useCategoryStore = defineStore('category', {
     loaded: false,
     error: null as string | null,
   }),
+  getters: {
+    categoryPath: (state) => (name: string) => findCategoryPath(state.categoryTree.children, name),
+  },
   actions: {
     async loadCategories() {
       if (this.loading || this.loaded) {
