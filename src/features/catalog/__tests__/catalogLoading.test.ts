@@ -152,7 +152,7 @@ describe('catalog loading', () => {
       item_group: 'Ropa,Calzado',
       attributes: JSON.stringify({ Talla: ['S', 'M'], Color: ['Negro'] }),
       sale: '1',
-      sort: 'asc',
+      sort: 'desc',
       start: '0',
       limit: '33',
     })
@@ -265,12 +265,12 @@ describe('catalog loading', () => {
       })
     const wrapper = mountCatalog()
     await flushPromises()
-    expect(fetchMock.mock.calls[0]?.[0]).toContain('sort=asc')
-    await wrapper.get('select[aria-label="Ordenar productos"]').setValue('desc')
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('sort=desc')
+    await wrapper.get('select[aria-label="Ordenar productos"]').setValue('asc')
     await flushPromises()
-    expect(fetchMock.mock.calls.at(-1)?.[0]).toContain('sort=desc')
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toContain('sort=asc')
     const store = useProductStore()
-    await store.loadProducts(false, null, null, null, 2, 'desc')
+    await store.loadProducts(false, null, null, null, 2, 'asc')
     const requests = fetchMock.mock.calls.length
     wrapper.unmount()
 
@@ -278,7 +278,7 @@ describe('catalog loading', () => {
     await flushPromises()
     expect(returnedCatalog.get('select[aria-label="Ordenar productos"]').element).toHaveProperty(
       'value',
-      'desc',
+      'asc',
     )
     expect(store.currentPage).toBe(2)
     expect(store.products.map((product) => product.item_code)).toEqual(['shirt', 'dress'])

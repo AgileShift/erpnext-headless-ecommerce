@@ -42,7 +42,7 @@ export const clothingCenterConfig: SiteConfig = {
   catalog: {
     bundlesEnabled: true,
     attributeDisplay: { Color: 'value', Talla: 'abbr', 'Talla - Largo': 'abbr' },
-    defaultSort: 'asc',
+    defaultSort: 'desc',
     filters: { initiallyOpen: ['size'] },
     productCardVisibleAttributes: ['Talla', 'Talla - Largo'],
     exchangeRate: 36.6243,
