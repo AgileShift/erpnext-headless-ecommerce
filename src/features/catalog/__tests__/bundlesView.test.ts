@@ -180,7 +180,14 @@ it('switches bundle variants and adds the selected SKU to the cart', async () =>
   const family = [detail(variants[0]!, 20), detail(variants[1]!, 30)]
   const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
     ok: true,
-    json: async () => ({ data: { ...family[0], variants: family } }),
+    json: async () => ({
+      data: {
+        variant_of: 'SET',
+        template_item_name: 'Set playero',
+        selected_item_code: family[0]!.item_code,
+        variants: family,
+      },
+    }),
   } as Response)
   const router = createRouter({
     history: createMemoryHistory(),
@@ -248,7 +255,14 @@ it('clears an incompatible size when changing the color without fetching again',
   }))
   const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
     ok: true,
-    json: async () => ({ data: { ...family[0], variants: family } }),
+    json: async () => ({
+      data: {
+        variant_of: 'SET',
+        template_item_name: 'Set playero',
+        selected_item_code: family[0]!.item_code,
+        variants: family,
+      },
+    }),
   } as Response)
   const page = { template: '<div />' }
   const router = createRouter({

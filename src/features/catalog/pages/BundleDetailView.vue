@@ -9,7 +9,7 @@
   <CatalogDetail
     v-else-if="detail"
     :item-code="itemCode"
-    :title="detail.template_item_name || detail.item_name"
+    :title="detail.template_item_name || bundle?.item_name || ''"
     :images="photos"
     :local-price="price?.local"
     :usd-price="price?.usd"
@@ -141,7 +141,9 @@ const selection = ref<Record<string, string>>({})
 const loading = ref(true)
 const failed = ref(false)
 const retryCount = ref(0)
-const variants = computed(() => detail.value?.variants ?? [])
+const variants = computed(() =>
+  detail.value && 'variants' in detail.value ? detail.value.variants : [],
+)
 const groups = computed(() => {
   const availableAttributes: Record<string, string[]> = {}
   for (const variant of variants.value) {
@@ -185,7 +187,7 @@ const attributeGroups = computed(() =>
 )
 
 const bundle = computed(() => {
-  if (!variants.value.length) return detail.value
+  if (!detail.value || !('variants' in detail.value)) return detail.value
   if (!groups.value.every(({ name }) => selection.value[name])) return null
   return variants.value.find((variant) => matches(variant, selection.value)) ?? null
 })
@@ -271,8 +273,13 @@ watch(
     try {
       const result = await bundleStore.fetchBundle(itemCode)
       if (current) {
+        const selected =
+          'variants' in result
+            ? result.variants.find((variant) => variant.item_code === result.selected_item_code)
+            : result
+        if (!selected) throw new Error('Bundle detail is missing the selected SKU')
         detail.value = result
-        selectSku(result)
+        selectSku(selected)
       }
     } catch {
       if (current) failed.value = true

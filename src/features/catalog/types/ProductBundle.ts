@@ -11,7 +11,6 @@ export interface ProductBundle {
   item_name: string
   variant_of?: string | null
   template_item_name?: string | null
-  variants?: BundleVariant[]
   image?: string | null
   actual_qty: number
   price: Partial<
@@ -31,6 +30,11 @@ export interface ProductBundle {
 
 export interface ProductBundleVariant extends ProductBundle, BundleVariant {}
 
-export interface ProductBundleDetail extends ProductBundleVariant {
+interface ProductBundleFamily {
+  variant_of: string
+  template_item_name: string | null
+  selected_item_code: string
   variants: ProductBundleVariant[]
 }
+
+export type ProductBundleDetail = ProductBundleVariant | ProductBundleFamily
