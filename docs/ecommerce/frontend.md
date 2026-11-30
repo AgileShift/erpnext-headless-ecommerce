@@ -84,8 +84,8 @@ items without a saved limit do not show a count and cannot increase until refres
 The shared `SaleBadge` marks discounted catalog cards and product details. A cart image shows the badge only when
 every grouped variant has a saved discount; each variant retains its own discount information.
 
-`catalog.bundlesEnabled` controls the bundle routes and navbar links. Clothing Center enables `/combos` next to SALE
-in development and production, and ForTech disables it. The page calls the Product Bundle listing through
+`catalog.bundlesEnabled` controls the bundle routes and navbar links. Both sites currently disable bundles. When enabled,
+`/combos` appears next to SALE. The page calls the Product Bundle listing through
 Frappe API v2 and uses the same catalog grid, sort, filter panel and mobile drawer as the product listing. Bundle
 cards show the parent Item photo and price, plus included components. The **Incluye** filter requires
 each selected component Item Group and runs in Vue on the loaded listing. Cards link to `/combos/:itemCode`, where

@@ -34,8 +34,8 @@ flowchart TD
 
 ## Shared catalog for products and bundles
 
-Clothing Center enables bundles through its site configuration. ForTech disables them. Both branches share one catalog layout. The route selects
-the listing source, the available filters and the card.
+Clothing Center and ForTech currently disable bundles through their site configurations. When enabled, the bundle
+and product routes share one catalog layout. The route selects the listing source, available filters and card.
 
 ```mermaid
 flowchart TD

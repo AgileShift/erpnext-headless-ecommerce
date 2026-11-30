@@ -40,7 +40,7 @@ export const clothingCenterConfig: SiteConfig = {
     },
   },
   catalog: {
-    bundlesEnabled: true,
+    bundlesEnabled: false,
     attributeDisplay: { Color: 'value', Talla: 'abbr', 'Talla - Largo': 'abbr' },
     defaultSort: 'desc',
     filters: { initiallyOpen: ['size'] },
